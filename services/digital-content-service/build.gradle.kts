@@ -39,7 +39,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
 
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
-    runtimeOnly("org.postgresql:postgresql:42.7.14")
+    runtimeOnly("org.postgresql:postgresql:42.7.15")
 
     jooqCodegen("org.jooq:jooq-meta-extensions:${libs.versions.jooq.get()}")
     jooqCodegen("com.h2database:h2:2.5.252")
