@@ -64,6 +64,9 @@ test("verified student signup is reachable from sign-in when enabled", async ({ 
   await page.getByRole("link", { name: "Create a student account" }).click();
   await expect(page).toHaveURL(/\/sign-up$/);
   await expect(page.getByRole("heading", { name: "Create your library account" })).toBeVisible();
+  await page.goto("/sign-up/check-email");
+  await expect(page.getByText("Already registered? No signup email is sent for an existing account.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in to an existing account" })).toHaveAttribute("href", "/sign-in");
 });
 
 test("rendered documents enforce nonce-bound scripts", async ({ page }) => {

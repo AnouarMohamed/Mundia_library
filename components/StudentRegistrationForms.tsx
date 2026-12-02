@@ -109,7 +109,7 @@ export function ResendStudentVerificationForm() {
           return;
         }
         setMessage(
-          "If this address can register, a new verification email will arrive shortly.",
+          "If this email can be used for a new account, a verification link will arrive shortly. Existing accounts can sign in instead.",
         );
       })();
     });

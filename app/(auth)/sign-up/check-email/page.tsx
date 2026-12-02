@@ -18,9 +18,14 @@ export default function CheckStudentEmailPage() {
           Check your inbox
         </h1>
         <p className="mt-2 text-sm leading-6 text-[var(--mundia-muted)]">
-          If the address can register, a verification link will arrive shortly.
-          It expires after 30 minutes. Once verified, you can finish your
-          application for staff approval.
+          If this email can be used for a new account, a verification link will
+          arrive shortly. Check your spam folder too. The link expires after 30
+          minutes.
+        </p>
+        <p className="mt-3 text-sm leading-6 text-[var(--mundia-muted)]">
+          Already registered? No signup email is sent for an existing account.
+          Sign in with your library credentials, or contact the library if you
+          need help accessing your account.
         </p>
       </div>
       <ResendStudentVerificationForm />
@@ -28,7 +33,7 @@ export default function CheckStudentEmailPage() {
         href="/sign-in"
         className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--mundia-navy)] hover:underline"
       >
-        Return to sign in
+        Sign in to an existing account
       </Link>
     </section>
   );
