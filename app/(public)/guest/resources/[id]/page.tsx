@@ -2,6 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getGuestResource } from "@/lib/guest/catalog";
 import { formatLearningResourceText as displayText } from "@/lib/learning-resources/display-text";
+import { guestExternalHref } from "@/lib/guest/params";
+import CitationActions from "@/components/CitationActions";
+import SaveTitleForm from "@/components/SaveTitleForm";
+import ReportResourceForm from "@/components/ReportResourceForm";
+import { requireApprovedUser } from "@/lib/security/auth-guards";
 
 export default async function GuestResourcePage({
   params,
@@ -10,6 +15,11 @@ export default async function GuestResourcePage({
 }) {
   const resource = await getGuestResource((await params).id);
   if (!resource) notFound();
+  const guard = await requireApprovedUser();
+  const sourceUrl = guestExternalHref(resource.sourceUrl);
+  const downloadUrl = guestExternalHref(resource.downloadUrl);
+  const readUrl = guestExternalHref(resource.readUrl);
+  const licenseUrl = guestExternalHref(resource.licenseUrl);
   return (
     <article className="mx-auto max-w-3xl">
       <Link
@@ -39,13 +49,21 @@ export default async function GuestResourcePage({
           <div>
             <dt className="font-semibold">Source</dt>
             <dd className="mt-1 text-[var(--mundia-muted)]">
-              {displayText(resource.source)}
+              {sourceUrl ? (
+                <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  {displayText(resource.source)}
+                </a>
+              ) : displayText(resource.source)}
             </dd>
           </div>
           <div>
             <dt className="font-semibold">Licence</dt>
             <dd className="mt-1 text-[var(--mundia-muted)]">
-              {resource.license}
+              {licenseUrl ? (
+                <a href={licenseUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  {resource.license}
+                </a>
+              ) : resource.license}
             </dd>
           </div>
           <div>
@@ -55,16 +73,38 @@ export default async function GuestResourcePage({
             </dd>
           </div>
         </dl>
-        <p className="mt-7 text-sm leading-6 text-[var(--mundia-muted)]">
-          Sign in as a library member to view source links and download options.
-          Access remains subject to the resource’s licence.
+        <div className="mt-7 flex flex-wrap gap-3">
+          {downloadUrl && (
+            <a href={downloadUrl} target="_blank" rel="noopener noreferrer" className="catalog-action inline-flex min-h-12 items-center px-5">
+              Download from {displayText(resource.source)}
+            </a>
+          )}
+          {readUrl && (
+            <a href={readUrl} target="_blank" rel="noopener noreferrer" className="catalog-page-link inline-flex min-h-12 items-center px-5">
+              Read at official source
+            </a>
+          )}
+          {!downloadUrl && !readUrl && sourceUrl && (
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="catalog-page-link inline-flex min-h-12 items-center px-5">
+              Open official source
+            </a>
+          )}
+        </div>
+        <p className="mt-4 max-w-[70ch] text-sm leading-6 text-[var(--mundia-muted)]">
+          This verified open resource is available to visitors. Follow its licence and attribution terms when you use it. Borrowing, reservations, reviews, and saved titles require member sign-in.
         </p>
-        <Link
-          href="/sign-in"
-          className="catalog-action mt-4 inline-flex min-h-12 items-center px-5"
+        <CitationActions record={{ title: resource.title, author: resource.author, source: resource.source, url: readUrl || sourceUrl, type: "ELEC" }} />
+        {guard.ok ? (
+          <>
+            <SaveTitleForm id={resource.id} kind="resource" />
+            <ReportResourceForm resourceId={resource.id} />
+          </>
+        ) : <Link
+          href={`/sign-in?callbackUrl=${encodeURIComponent(`/guest/resources/${resource.id}`)}`}
+          className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--mundia-navy)] hover:underline"
         >
-          Sign in to access resource
-        </Link>
+          Sign in for member features
+        </Link>}
       </section>
     </article>
   );

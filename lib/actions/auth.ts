@@ -26,6 +26,7 @@ import { hashPassword } from "@/lib/security/password";
 import { getClientIp } from "@/lib/security/api-request";
 import { logError, logInfo } from "@/lib/security/logger";
 import { signInSchema, signUpSchema } from "@/lib/validations";
+import { safeGuestReturnPath } from "@/lib/guest/return-path";
 
 /**
  * Authenticates a user using email and password credentials.
@@ -88,7 +89,7 @@ export const signInWithCredentials = async (
  * Starts the institutional OIDC authorization-code flow. The destination is a
  * fixed local path; untrusted callback URLs are never accepted by this action.
  */
-export const signInWithInstitutionalOidc = async () => {
+export const signInWithInstitutionalOidc = async (formData: FormData) => {
   if (!config.env.oidc.enabled) {
     logError(
       "auth.institutional_oidc_unavailable",
@@ -97,7 +98,9 @@ export const signInWithInstitutionalOidc = async () => {
     return;
   }
 
-  await signIn("institutional-oidc", { redirectTo: "/" });
+  await signIn("institutional-oidc", {
+    redirectTo: safeGuestReturnPath(formData.get("callbackUrl")),
+  });
 };
 
 /**

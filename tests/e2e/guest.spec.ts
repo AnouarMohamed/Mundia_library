@@ -12,13 +12,13 @@ test("guests can explore without acquiring member authority", async ({
   await expect(
     page.getByRole("heading", { name: "A place to discover your next read" }),
   ).toBeVisible();
-  await expect(page.getByText("Guest preview", { exact: true })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Guest access" })).toContainText("borrowing, reservations, reviews, saved titles, and staff tools require member sign-in");
   await page
-    .getByLabel("Search by title or author")
+    .getByLabel("Search by title, author, ISBN, or subject")
     .fill("NoSuchGuestBook_91827");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "No matching titles" }),
+    page.getByRole("heading", { name: "No matching books or resources" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Clear search" }).click();
   const bookLink = page.locator('h2 a[href^="/guest/books/"]').first();
@@ -30,8 +30,8 @@ test("guests can explore without acquiring member authority", async ({
       page.getByRole("heading", { level: 1, name: title, exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Sign in to borrow" }),
-    ).toHaveAttribute("href", "/sign-in");
+      page.getByRole("link", { name: "Sign in to request a borrow" }),
+    ).toHaveAttribute("href", new RegExp(`/sign-in\\?callbackUrl=${encodeURIComponent(`/guest/books/`)}`));
     await expect(
       page.getByRole("button", { name: /borrow|review|return/i }),
     ).toHaveCount(0);

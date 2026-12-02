@@ -21,7 +21,10 @@ The public query boundary selects an explicit set of bibliographic fields from
 active books and VERIFIED learning resources. It never reads users, loans,
 reviews, administrative notes, audit actors, ingestion records, or private asset
 locations. Physical stock is represented as availability, not exact inventory.
-Resource downloads and account workflows require member sign-in.
+Visitors can follow verified resources' official HTTPS reading and download
+links and browse published course reading lists. Member sign-in remains
+required for account workflows and files hosted by Mundiapolis. Public course
+pages share guest admission limits and are hidden when guest access is disabled.
 
 ## Risks and controls
 
@@ -42,7 +45,9 @@ Resource downloads and account workflows require member sign-in.
 Normal deployment admission configuration is still required. Trusted proxy
 headers must be overwritten by the ingress. This limit reduces abuse but does
 not prevent distributed scraping; active bibliographic information is public by design.
-No database migrations or changes to identity providers are needed.
+Migrations `0018_index_public_book_browsing` and
+`0019_student_catalog_workflows` add guest query indexes and workflow tables.
+No changes to identity providers are needed.
 
 ## Product opportunities considered before implementation
 
@@ -55,9 +60,16 @@ No database migrations or changes to identity providers are needed.
 4. Better discovery across physical and open resources. Preserve rights and
    availability distinctions, and measure search relevance before adding AI.
 
-These are proposed follow-ups. This change implements guest exploration,
-acknowledgments, and contact options. Financial support was removed at the
-maintainer's request.
+The current implementation also includes staff-published course reading lists,
+private member saved titles, title requests with a five-open-request cap,
+copyable citations and RIS export, and member reports for open-resource links.
+Staff triage hides a resource from public discovery until staff verifies it
+again. Availability alerts and relevance analytics remain future work. No
+Mundiapolis-hosted file currently has a guest delivery route. Before adding
+one, the Digital Content service needs separate rights, attribution, malware,
+and publication approval plus a rate-limited public BFF authorization path;
+current guest downloads stay at verified official sources. Financial support
+was removed at the maintainer's request.
 
 ## Verification
 
@@ -74,3 +86,13 @@ prefetched URLs, acknowledgments, and contributor order. A member sign-in and
 admin-denial check passed against the production build. Real PostgreSQL-backed
 admission returned 429 and Retry-After at the guest budget, including HEAD
 requests; a genuine RSC prefetch was admitted. No live deployment or data was used.
+
+For the added reading workflows and unified guest search, Node.js 24.17.0
+passed lint, TypeScript, all 330 unit tests, the SPA typecheck and 23 SPA tests,
+and the production build with mobile bundle budgets. The migrations were
+reviewed but not applied to any database. Browser E2E and service-backed Kotlin
+tests were not rerun for this feature pass.
+
+The accepted Kotlin Search & Discovery service is also not implemented or
+routed to the replacement SPA by this change; unified search here is the live
+Next guest catalogue.

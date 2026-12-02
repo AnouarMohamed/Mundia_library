@@ -181,6 +181,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .history-copy h3 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 1.05rem Georgia, "Times New Roman", serif; }
 .history-copy p { margin: .3rem 0 0; color: var(--muted); font-size: .78rem; }
 .history-copy p span { color: var(--ink); font-weight: 650; }
+.history-copy p.pickup-guidance { max-width: 60ch; margin-top: .65rem; border-left: 2px solid var(--gold); padding: .4rem .65rem; background: var(--panel); line-height: 1.5; }
 .history-status { padding: .35rem .5rem; border: 1px solid var(--line); color: var(--muted); font-size: .72rem; font-weight: 700; }
 .history-row-action { display: grid; gap: .45rem; justify-items: end; }
 .history-row-action button { min-height: 2.35rem; padding: .4rem .65rem; border: 1px solid var(--line); background: var(--surface); color: var(--navy); font-size: .75rem; font-weight: 700; cursor: pointer; }

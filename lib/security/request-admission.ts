@@ -23,7 +23,8 @@ export const isHealthProbe = (pathname: string) =>
   pathname === "/api/health" || pathname === "/api/health/live";
 
 export const isGuestPath = (pathname: string) =>
-  pathname === "/guest" || pathname.startsWith("/guest/");
+  pathname === "/guest" || pathname.startsWith("/guest/") ||
+  pathname === "/courses" || pathname.startsWith("/courses/");
 
 export const requiresRequestAdmission = (request: NextRequest) => {
   const { pathname } = request.nextUrl;

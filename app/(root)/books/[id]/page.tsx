@@ -8,6 +8,8 @@ import {
 } from "@/database/schema";
 import BookOverview from "@/components/BookOverview";
 import BookDetailContent from "@/components/BookDetailContent";
+import CitationActions from "@/components/CitationActions";
+import SaveTitleForm from "@/components/SaveTitleForm";
 import { getSession } from "@/lib/session";
 
 /**
@@ -146,6 +148,10 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
         initialBook={book as Book}
         initialReviews={reviewRows}
       />
+      <section aria-label="Book study tools" className="border-t border-[var(--mundia-line)] pt-5">
+        <CitationActions record={{ title: book.title, author: book.author, year: book.publicationYear, publisher: book.publisher, isbn: book.isbn ?? undefined }} />
+        <SaveTitleForm id={book.id} kind="book" />
+      </section>
     </section>
   );
 };

@@ -4,6 +4,9 @@ import { z } from "zod";
 import { getVerifiedLearningResource } from "@/lib/learning-resources/queries";
 import { LearningResourceCover } from "@/components/LearningResourceCover";
 import { formatLearningResourceText } from "@/lib/learning-resources/display-text";
+import CitationActions from "@/components/CitationActions";
+import SaveTitleForm from "@/components/SaveTitleForm";
+import ReportResourceForm from "@/components/ReportResourceForm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -145,6 +148,11 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
             </dd>
           </div>
         </dl>
+        <CitationActions record={{ title: resource.title, author: resource.author, source: resource.sourceName, url: resource.readUrl || resource.sourceUrl, type: "ELEC" }} />
+        <div className="flex flex-wrap gap-x-5">
+          <SaveTitleForm id={resource.id} kind="resource" />
+          <ReportResourceForm resourceId={resource.id} />
+        </div>
       </div>
     </article>
   );

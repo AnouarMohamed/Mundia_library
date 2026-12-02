@@ -47,6 +47,8 @@ const Header = async ({ session }: HeaderProps) => {
     { href: "/library", label: "Library" },
     { href: "/all-books", label: "Catalog" },
     { href: "/resources", label: "Open learning" },
+    { href: "/courses", label: "Course lists" },
+    { href: "/my-library", label: "My library" },
     { href: "/my-profile", label: "My account" },
   ];
 

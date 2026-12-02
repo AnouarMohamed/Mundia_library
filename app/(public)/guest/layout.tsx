@@ -19,8 +19,8 @@ export default function GuestLayout({ children }: { children: ReactNode }) {
           Guest preview
         </span>
         <p className="text-[var(--mundia-muted)]">
-          Explore the catalogue. Sign in as a member to borrow, review, or
-          download.
+          Explore books, open learning, and course lists. Member sign-in is
+          required for account operations.
         </p>
       </div>
       {children}

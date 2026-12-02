@@ -5,6 +5,7 @@ import LocalCredentialSignIn from "@/components/LocalCredentialSignIn";
 import { Button } from "@/components/ui/button";
 import { signInWithInstitutionalOidc } from "@/lib/actions/auth";
 import config from "@/lib/config";
+import { safeGuestReturnPath } from "@/lib/guest/return-path";
 
 /**
  * Institutional OIDC is the primary product sign-in. The password form is
@@ -13,9 +14,10 @@ import config from "@/lib/config";
 const Page = async ({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; callbackUrl?: string }>;
 }) => {
-  const { error } = await searchParams;
+  const { error, callbackUrl } = await searchParams;
+  const returnPath = safeGuestReturnPath(callbackUrl);
   const oidcEnabled = config.env.oidc.enabled;
   const localCredentialsEnabled = config.env.localCredentialsEnabled;
 
@@ -44,6 +46,7 @@ const Page = async ({
 
       {oidcEnabled && (
         <form action={signInWithInstitutionalOidc}>
+          <input type="hidden" name="callbackUrl" value={returnPath} />
           <Button
             type="submit"
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--mundia-navy)] px-6 py-6 text-base font-semibold text-white transition-colors hover:bg-[var(--mundia-navy-strong)]"
@@ -74,6 +77,7 @@ const Page = async ({
           )}
           <LocalCredentialSignIn
             institutionalOidcEnabled={oidcEnabled}
+            successRedirect={returnPath}
           />
         </div>
       )}
@@ -105,7 +109,7 @@ const Page = async ({
           <Link href="/guest" prefetch={false} className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[var(--mundia-navy)] px-4 py-3 text-sm font-semibold text-[var(--mundia-navy)] hover:bg-[var(--mundia-panel)]">
             Continue as guest <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
-          <p className="mt-2 text-center text-xs leading-5 text-[var(--mundia-muted)]">Explore books and learning resources. Borrowing and downloads require member sign-in.</p>
+          <p className="mt-2 text-center text-xs leading-5 text-[var(--mundia-muted)]">Explore books and verified open resources. Borrowing, reservations, reviews, and saved titles require member sign-in. Library-hosted files need separate rights and safety approval before public delivery.</p>
         </div>
       )}
     </div>

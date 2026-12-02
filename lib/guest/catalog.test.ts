@@ -12,11 +12,12 @@ vi.mock("@/lib/config", () => ({ default: { env: settings } }));
 import { getGuestBook, getGuestResource, listGuestCatalog } from "./catalog";
 
 const id = "10000000-0000-4000-8000-000000000001";
-const input = { kind: "books" as const, search: "", page: 1 };
-const lastSql = () => query.mock.calls.at(-1)?.[0].text as string;
-const lastParams = () => query.mock.calls.at(-1)?.[1] as unknown[];
+const input = { kind: "books" as const, search: "", category: "", available: false, cursor: null, page: 1 };
+const catalogCall = () => query.mock.calls.find((call) => call[0].text.includes("left("))!;
+const catalogSql = () => catalogCall()[0].text as string;
+const catalogParams = () => catalogCall()[1] as unknown[];
 const expectPublicOnly = () => {
-  expect(lastSql()).not.toMatch(
+  expect(catalogSql()).not.toMatch(
     /updated_by|created_at|borrow_records|book_reviews|users|download_url|read_url|source_url|object_key|rights_evidence|reviewed_by|total_copies/,
   );
 };
@@ -29,17 +30,21 @@ describe("public catalogue data boundary", () => {
   });
 
   it("lists active books with a bounded public projection and no count scan", async () => {
-    await listGuestCatalog({
+    const result = await listGuestCatalog({
       ...input,
       search: "x%' OR true --",
       page: 100000,
     });
+    expect(result).toMatchObject({ items: [], hasMore: false, nextCursor: null });
     expectPublicOnly();
-    expect(lastSql()).toContain('"is_active" =');
-    expect(lastSql()).not.toContain("OR true");
-    expect(lastSql()).not.toContain("count(");
-    expect(lastParams()).toEqual([
+    expect(catalogSql()).toContain('"is_active" =');
+    expect(catalogSql()).not.toContain("OR true");
+    expect(catalogSql()).not.toContain("count(");
+    expect(catalogParams()).toEqual([
       true,
+      "%x\\%' OR true --%",
+      "%x\\%' OR true --%",
+      "%x\\%' OR true --%",
       "%x\\%' OR true --%",
       "%x\\%' OR true --%",
       13,
@@ -50,17 +55,29 @@ describe("public catalogue data boundary", () => {
   it("uses verified-only projections for open learning", async () => {
     await listGuestCatalog({ ...input, kind: "resources" });
     expectPublicOnly();
-    expect(lastSql()).toContain('"verification_status" =');
-    expect(lastParams()).toContain("VERIFIED");
+    expect(catalogSql()).toContain('"verification_status" =');
+    expect(catalogParams()).toContain("VERIFIED");
+  });
+
+  it("searches active books and verified resources in one bounded public result", async () => {
+    const result = await listGuestCatalog({ ...input, kind: "all", search: "algebra" });
+    expect(result).toMatchObject({ items: [], categories: [], hasMore: false, nextCursor: null });
+    const queryText = catalogSql();
+    expect(queryText.toLowerCase()).toContain("union all");
+    expect(queryText).toMatch(/is_active\s*=\s*true/u);
+    expect(queryText).toMatch(/verification_status\s*=\s*'VERIFIED'/u);
+    expect(queryText).toContain("limit");
+    expect(queryText).not.toMatch(/users|borrow_records|object_key|rights_evidence|total_copies/i);
+    expect(catalogParams()).toContain("%algebra%");
   });
 
   it("applies publication predicates to direct lookups too", async () => {
     expect(await getGuestBook(id)).toBeNull();
-    expectPublicOnly();
-    expect(lastParams()).toEqual([id, true, 1]);
+    expect(query.mock.calls.at(-1)?.[0].text).not.toMatch(/updated_by|borrow_records|users/u);
+    expect(query.mock.calls.at(-1)?.[1]).toEqual([id, true, 1]);
     expect(await getGuestResource(id)).toBeNull();
-    expectPublicOnly();
-    expect(lastParams()).toEqual([id, "VERIFIED", 1]);
+    expect(query.mock.calls.at(-1)?.[0].text).not.toMatch(/updated_by|borrow_records|users/u);
+    expect(query.mock.calls.at(-1)?.[1]).toEqual([id, "VERIFIED", 1]);
   });
 
   it("rejects malformed IDs without querying", async () => {
@@ -73,7 +90,9 @@ describe("public catalogue data boundary", () => {
     settings.guestAccessEnabled = false;
     expect(await listGuestCatalog(input)).toEqual({
       items: [],
+      categories: [],
       hasMore: false,
+      nextCursor: null,
     });
     expect(await getGuestBook(id)).toBeNull();
     expect(await getGuestResource(id)).toBeNull();

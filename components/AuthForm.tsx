@@ -76,6 +76,8 @@ interface Props<T extends FieldValues, TOutput extends FieldValues> {
   showAlternateLink?: boolean;
   /** Optional submit copy for local compatibility authentication. */
   submitLabel?: string;
+  /** Fixed local path to open after successful sign-in. */
+  successRedirect?: string;
 }
 
 const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
@@ -86,6 +88,7 @@ const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
   showHeader = true,
   showAlternateLink = true,
   submitLabel,
+  successRedirect,
 }: Props<T, TOutput>) => {
   const router = useRouter();
   const isSignIn = type === "SIGN_IN";
@@ -111,7 +114,7 @@ const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
     if (result.success) {
       if (isSignIn) showToast.auth.signInSuccess();
       else showToast.auth.signUpSuccess();
-      router.push(isSignIn ? "/" : "/sign-in");
+      router.push(isSignIn ? successRedirect ?? "/" : "/sign-in");
     } else {
       // Map server-side validation errors back to the form if applicable
       if (result.error && result.fieldError) {

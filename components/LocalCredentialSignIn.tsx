@@ -9,8 +9,10 @@ import { signInSchema } from "@/lib/validations/sign-in";
  */
 const LocalCredentialSignIn = ({
   institutionalOidcEnabled,
+  successRedirect,
 }: {
   institutionalOidcEnabled: boolean;
+  successRedirect?: string;
 }) => (
   <AuthForm
     type="SIGN_IN"
@@ -23,6 +25,7 @@ const LocalCredentialSignIn = ({
     showHeader={false}
     showAlternateLink={false}
     submitLabel={institutionalOidcEnabled ? "Local sign in" : "Sign In"}
+    successRedirect={successRedirect}
   />
 );
 

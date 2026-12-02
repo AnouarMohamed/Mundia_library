@@ -283,6 +283,11 @@ function ReservationRow({ reservation, edition, pending, commandsDisabled, onCan
         <h3>{edition?.title ?? "Catalog record unavailable"}</h3>
         {edition && <p>{edition.publisher} · {edition.publicationYear}</p>}
         <p><span>{date.label}</span> <time dateTime={date.value}>{formatDate(date.value)}</time></p>
+        {reservation.status === "READY" && (
+          <p className="pickup-guidance">
+            A copy is being held for you. Contact the library circulation desk if you need directions to the pickup point, and collect it before the hold expires.
+          </p>
+        )}
       </div>
       <div className="history-row-action">
         <span className={`history-status status-${reservation.status.toLowerCase()}`}>{reservationLabels[reservation.status]}</span>

@@ -14,6 +14,7 @@ import {
   index,
   primaryKey,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -343,7 +344,14 @@ export const books = pgTable("books", {
     mode: "date",
     withTimezone: true,
   }).defaultNow(),
-});
+}, (table) => [
+  index("books_guest_title_id_idx")
+    .on(table.title, table.id)
+    .where(sql`${table.isActive} = true`),
+  index("books_guest_genre_title_id_idx")
+    .on(table.genre, table.title, table.id)
+    .where(sql`${table.isActive} = true`),
+]);
 
 /**
  * Borrow records tracking the lifecycle of a book loan.
@@ -782,5 +790,120 @@ export const learningResourceImportRuns = pgTable(
       "learning_resource_import_runs_counts_valid",
       sql`${run.seenCount} >= 0 and ${run.insertedCount} >= 0 and ${run.updatedCount} >= 0 and ${run.unchangedCount} >= 0 and ${run.quarantinedCount} >= 0 and ${run.verifiedCount} >= 0`,
     ),
+  ],
+);
+
+export const courseReadingLists = pgTable(
+  "course_reading_lists",
+  {
+    id: uuid("id").notNull().primaryKey().defaultRandom(),
+    courseCode: varchar("course_code", { length: 32 }).notNull(),
+    courseName: varchar("course_name", { length: 160 }).notNull(),
+    term: varchar("term", { length: 80 }).notNull(),
+    title: varchar("title", { length: 255 }).notNull(),
+    description: varchar("description", { length: 1500 }).notNull().default(""),
+    status: varchar("status", { length: 16 }).notNull().default("DRAFT"),
+    createdBy: uuid("created_by").notNull().references(() => users.id, { onDelete: "restrict" }),
+    publishedAt: timestamp("published_at", { mode: "date", withTimezone: true }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (list) => [
+    index("course_reading_lists_public_idx").on(list.status, list.courseCode, list.term, list.title),
+    check("course_reading_lists_status_valid", sql`${list.status} in ('DRAFT', 'PUBLISHED', 'ARCHIVED')`),
+    check("course_reading_lists_metadata_valid", sql`char_length(btrim(${list.courseCode})) between 2 and 32 and char_length(btrim(${list.courseName})) between 2 and 160 and char_length(btrim(${list.term})) between 2 and 80 and char_length(btrim(${list.title})) between 2 and 255`),
+    check("course_reading_lists_publish_valid", sql`(${list.status} = 'PUBLISHED' and ${list.publishedAt} is not null) or (${list.status} <> 'PUBLISHED')`),
+    check("course_reading_lists_timestamps_valid", sql`${list.updatedAt} >= ${list.createdAt}`),
+  ],
+);
+
+export const courseReadingListItems = pgTable(
+  "course_reading_list_items",
+  {
+    id: uuid("id").notNull().primaryKey().defaultRandom(),
+    listId: uuid("list_id").notNull().references(() => courseReadingLists.id, { onDelete: "cascade" }),
+    bookId: uuid("book_id").references(() => books.id, { onDelete: "restrict" }),
+    resourceId: uuid("resource_id").references(() => learningResources.id, { onDelete: "restrict" }),
+    designation: varchar("designation", { length: 16 }).notNull(),
+    displayOrder: integer("display_order").notNull(),
+    note: varchar("note", { length: 500 }).notNull().default(""),
+  },
+  (item) => [
+    unique("course_reading_list_items_order_unique").on(item.listId, item.displayOrder),
+    index("course_reading_list_items_list_idx").on(item.listId, item.displayOrder),
+    check("course_reading_list_items_target_valid", sql`(${item.bookId} is null) <> (${item.resourceId} is null)`),
+    check("course_reading_list_items_designation_valid", sql`${item.designation} in ('REQUIRED', 'RECOMMENDED')`),
+    check("course_reading_list_items_order_valid", sql`${item.displayOrder} between 0 and 250`),
+  ],
+);
+
+export const missingTitleRequests = pgTable(
+  "missing_title_requests",
+  {
+    id: uuid("id").notNull().primaryKey().defaultRandom(),
+    requesterId: uuid("requester_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 255 }).notNull(),
+    normalizedTitle: varchar("normalized_title", { length: 255 }).notNull(),
+    author: varchar("author", { length: 255 }),
+    isbn: varchar("isbn", { length: 20 }),
+    courseCode: varchar("course_code", { length: 32 }),
+    reason: varchar("reason", { length: 1000 }).notNull().default(""),
+    status: varchar("status", { length: 16 }).notNull().default("PENDING"),
+    staffNote: varchar("staff_note", { length: 1000 }),
+    alternativeBookId: uuid("alternative_book_id").references(() => books.id, { onDelete: "restrict" }),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "restrict" }),
+    reviewedAt: timestamp("reviewed_at", { mode: "date", withTimezone: true }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (request) => [
+    index("missing_title_requests_member_idx").on(request.requesterId, request.createdAt),
+    index("missing_title_requests_queue_idx").on(request.status, request.createdAt),
+    uniqueIndex("missing_title_requests_open_title_unique").on(request.requesterId, request.normalizedTitle).where(sql`${request.status} in ('PENDING', 'ALTERNATIVE')`),
+    check("missing_title_requests_status_valid", sql`${request.status} in ('PENDING', 'ALTERNATIVE', 'ACQUIRED', 'DECLINED')`),
+    check("missing_title_requests_title_valid", sql`char_length(btrim(${request.title})) between 2 and 255 and char_length(btrim(${request.normalizedTitle})) between 2 and 255`),
+    check("missing_title_requests_review_valid", sql`(${request.status} = 'PENDING' and ${request.reviewedBy} is null and ${request.reviewedAt} is null) or (${request.status} <> 'PENDING' and ${request.reviewedBy} is not null and ${request.reviewedAt} is not null)`),
+    check("missing_title_requests_alternative_valid", sql`(${request.status} = 'ALTERNATIVE' and ${request.alternativeBookId} is not null) or (${request.status} <> 'ALTERNATIVE')`),
+  ],
+);
+
+export const savedTitles = pgTable(
+  "saved_titles",
+  {
+    id: uuid("id").notNull().primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    bookId: uuid("book_id").references(() => books.id, { onDelete: "cascade" }),
+    resourceId: uuid("resource_id").references(() => learningResources.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (saved) => [
+    index("saved_titles_member_idx").on(saved.userId, saved.createdAt),
+    uniqueIndex("saved_titles_book_unique").on(saved.userId, saved.bookId).where(sql`${saved.bookId} is not null`),
+    uniqueIndex("saved_titles_resource_unique").on(saved.userId, saved.resourceId).where(sql`${saved.resourceId} is not null`),
+    check("saved_titles_target_valid", sql`(${saved.bookId} is null) <> (${saved.resourceId} is null)`),
+  ],
+);
+
+export const resourceLinkReports = pgTable(
+  "resource_link_reports",
+  {
+    id: uuid("id").notNull().primaryKey().defaultRandom(),
+    resourceId: uuid("resource_id").notNull().references(() => learningResources.id, { onDelete: "restrict" }),
+    reporterId: uuid("reporter_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    reason: varchar("reason", { length: 24 }).notNull(),
+    details: varchar("details", { length: 500 }).notNull().default(""),
+    status: varchar("status", { length: 16 }).notNull().default("OPEN"),
+    resolution: varchar("resolution", { length: 500 }),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "restrict" }),
+    reviewedAt: timestamp("reviewed_at", { mode: "date", withTimezone: true }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (report) => [
+    index("resource_link_reports_queue_idx").on(report.status, report.createdAt),
+    index("resource_link_reports_resource_idx").on(report.resourceId, report.status),
+    uniqueIndex("resource_link_reports_open_unique").on(report.resourceId, report.reporterId).where(sql`${report.status} = 'OPEN'`),
+    check("resource_link_reports_reason_valid", sql`${report.reason} in ('BROKEN', 'WRONG_ITEM', 'OTHER')`),
+    check("resource_link_reports_status_valid", sql`${report.status} in ('OPEN', 'RESOLVED', 'DISMISSED')`),
+    check("resource_link_reports_review_valid", sql`(${report.status} = 'OPEN' and ${report.reviewedBy} is null and ${report.reviewedAt} is null) or (${report.status} <> 'OPEN' and ${report.reviewedBy} is not null and ${report.reviewedAt} is not null)`),
   ],
 );

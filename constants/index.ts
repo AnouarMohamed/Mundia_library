@@ -58,6 +58,21 @@ export const adminSideBarLinks = [
     text: "Learning Resources",
   },
   {
+    img: "/icons/admin/book.svg",
+    route: "/admin/course-reading-lists",
+    text: "Course Reading Lists",
+  },
+  {
+    img: "/icons/admin/bookmark.svg",
+    route: "/admin/title-requests",
+    text: "Missing Title Requests",
+  },
+  {
+    img: "/icons/admin/bookmark.svg",
+    route: "/admin/resource-reports",
+    text: "Resource Reports",
+  },
+  {
     img: "/icons/admin/bookmark.svg",
     route: "/admin/book-requests",
     text: "Borrow Requests",

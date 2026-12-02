@@ -190,6 +190,7 @@ export const config = {
   matcher: [
     // Public catalogue reads must also be admitted when prefetched as RSC.
     "/guest/:path*",
+    "/courses/:path*",
     "/api/:path*",
     {
       source:

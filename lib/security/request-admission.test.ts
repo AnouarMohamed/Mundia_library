@@ -7,13 +7,16 @@ import {
 } from "@/lib/security/request-admission";
 
 describe("request admission classification", () => {
-  it.each(["GET", "HEAD"])("admits guest %s requests including prefetch", (method) => {
-    const request = new NextRequest("https://library.example.edu/guest/books/123", {
-      method, headers: { "next-router-prefetch": "1", purpose: "prefetch" },
-    });
-    expect(requiresRequestAdmission(request)).toBe(true);
-    expect(classifyRequestBudget(request)).toEqual({ scope: "request:guest", limit: 60 });
+  it.each(["GET", "HEAD"])("admits guest and course-list %s requests including prefetch", (method) => {
+    for (const path of ["/guest/books/123", "/courses/10000000-0000-4000-8000-000000000001"]) {
+      const request = new NextRequest(`https://library.example.edu${path}`, {
+        method, headers: { "next-router-prefetch": "1", purpose: "prefetch" },
+      });
+      expect(requiresRequestAdmission(request)).toBe(true);
+      expect(classifyRequestBudget(request)).toEqual({ scope: "request:guest", limit: 60 });
+    }
     expect(requiresRequestAdmission(new NextRequest("https://library.example.edu/guestbook"))).toBe(false);
+    expect(requiresRequestAdmission(new NextRequest("https://library.example.edu/courses-notes"))).toBe(false);
   });
   it.each(["/api/health", "/api/health/live"])(
     "keeps the %s probe outside admission dependencies",

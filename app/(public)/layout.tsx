@@ -32,6 +32,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           aria-label="Visitor navigation"
           className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[var(--mundia-navy)]"
         >
+          <Link
+            href="/features"
+            className="inline-flex min-h-11 items-center hover:underline"
+          >
+            Features
+          </Link>
           {config.env.guestAccessEnabled && (
             <Link
               href="/guest"
@@ -41,6 +47,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
               Explore
             </Link>
           )}
+          {config.env.guestAccessEnabled && <Link
+            href="/courses"
+            className="inline-flex min-h-11 items-center hover:underline"
+          >
+            Course lists
+          </Link>}
           <Link
             href="/about"
             className="inline-flex min-h-11 items-center hover:underline"
