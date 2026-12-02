@@ -92,14 +92,14 @@ const Page = async ({
         </p>
       )}
 
-      {config.env.allowPublicSignup && (
+      {config.env.enableVerifiedStudentSignup && localCredentialsEnabled && (
         <p className="text-center text-sm text-[var(--mundia-muted)]">
           New student?{" "}
           <Link
             href="/sign-up"
             className="font-semibold text-[var(--mundia-navy)] hover:underline"
           >
-            Create a local account
+            Create a student account
           </Link>
         </p>
       )}

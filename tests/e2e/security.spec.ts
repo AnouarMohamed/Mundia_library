@@ -54,6 +54,18 @@ test("sign-in page renders", async ({ page }) => {
   await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
 });
 
+test("verified student signup is reachable from sign-in when enabled", async ({ page }) => {
+  test.skip(
+    process.env.ENABLE_VERIFIED_STUDENT_SIGNUP !== "true",
+    "Run with verified student signup enabled",
+  );
+
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "Create a student account" }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  await expect(page.getByRole("heading", { name: "Create your library account" })).toBeVisible();
+});
+
 test("rendered documents enforce nonce-bound scripts", async ({ page }) => {
   const cspViolations: string[] = [];
   page.on("console", (message) => {
