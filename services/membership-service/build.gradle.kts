@@ -41,7 +41,7 @@ dependencies {
     implementation("com.google.protobuf:protobuf-java:${libs.versions.protobuf.java.get()}")
     implementation("org.apache.kafka:kafka-clients")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
-    runtimeOnly("org.postgresql:postgresql:42.7.14")
+    runtimeOnly("org.postgresql:postgresql:42.7.15")
 
     jooqCodegen("org.jooq:jooq-meta-extensions:${libs.versions.jooq.get()}")
     jooqCodegen("com.h2database:h2:2.5.252")
