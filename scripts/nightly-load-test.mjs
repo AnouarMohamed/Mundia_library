@@ -4,6 +4,7 @@ import process from "node:process";
 import { performance } from "node:perf_hooks";
 
 const BASE_URL = process.env.LOADTEST_BASE_URL || "http://127.0.0.1:3000";
+const requestHeaders = await performanceHeaders(BASE_URL, process.env.LOADTEST_SESSION_COOKIE);
 const TOTAL_REQUESTS = Number(process.env.LOADTEST_TOTAL_REQUESTS || 240);
 const CONCURRENCY = Number(process.env.LOADTEST_CONCURRENCY || 20);
 const ARTIFACT_DIR = path.resolve(process.cwd(), "artifacts/perf");
@@ -32,7 +33,7 @@ function percentile(values, p) {
 
 async function requestDuration(pathname) {
   const started = performance.now();
-  const response = await fetch(`${BASE_URL}${pathname}`);
+  const response = await fetch(`${BASE_URL}${pathname}`, { headers: requestHeaders });
   const ms = performance.now() - started;
 
   if (!response.ok) {
@@ -134,7 +135,7 @@ async function ensureArtifactDir() {
 async function main() {
   await ensureArtifactDir();
 
-  const warmList = await fetch(`${BASE_URL}/api/books?limit=1&page=1`);
+  const warmList = await fetch(`${BASE_URL}/api/books?limit=1&page=1`, { headers: requestHeaders });
   if (!warmList.ok) {
     throw new Error(`Unable to resolve book id for load test (${warmList.status})`);
   }
@@ -232,3 +233,4 @@ main().catch((error) => {
   console.error("Nightly load test failed:", error);
   process.exit(1);
 });
+import { performanceHeaders } from "./performance-session.mjs";

@@ -2,12 +2,16 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const admitRequest = vi.hoisted(() => vi.fn());
+const guestSettings = vi.hoisted(() => ({ guestAccessEnabled: true }));
+vi.mock("@/lib/config", () => ({ default: { env: guestSettings } }));
 
 vi.mock("@/lib/security/request-admission", () => ({
   admitRequest,
   requiresRequestAdmission: (request: NextRequest) =>
+    request.nextUrl.pathname === "/guest" || request.nextUrl.pathname.startsWith("/guest/") ||
     request.nextUrl.pathname.startsWith("/api/") ||
     !["GET", "HEAD", "OPTIONS"].includes(request.method),
+  isGuestPath: (pathname: string) => pathname === "/guest" || pathname.startsWith("/guest/"),
 }));
 
 import { buildContentSecurityPolicy, middleware } from "./middleware";
@@ -19,7 +23,25 @@ const getNonce = (response: Awaited<ReturnType<typeof middleware>>) => {
 };
 
 describe("document security middleware", () => {
+  it("disables guest prefetch before admission or rendering", async () => {
+    guestSettings.guestAccessEnabled = false;
+    try {
+      const response = await middleware(new NextRequest("https://library.example.edu/guest", {
+        headers: { "next-router-prefetch": "1", purpose: "prefetch" },
+      }));
+      expect(response.status).toBe(404);
+      expect(admitRequest).not.toHaveBeenCalled();
+    } finally {
+      guestSettings.guestAccessEnabled = true;
+    }
+  });
+  it.each(["POST", "PUT", "PATCH", "DELETE", "OPTIONS"])("rejects guest %s before executing page actions", async (method) => {
+    const response = await middleware(new NextRequest("https://library.example.edu/guest", { method }));
+    expect(response.status).toBe(405);
+    expect(response.headers.get("allow")).toBe("GET, HEAD");
+  });
   beforeEach(() => {
+    vi.clearAllMocks();
     admitRequest.mockResolvedValue({
       budget: { scope: "request:read", limit: 300 },
       decision: {

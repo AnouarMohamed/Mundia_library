@@ -4,7 +4,7 @@ import { applyDistributedRateLimit } from "@/lib/ratelimit";
 import { getClientIpFromHeaders } from "@/lib/security/api-request";
 
 export type RequestBudget = {
-  scope: "request:read" | "request:command" | "request:sensitive";
+  scope: "request:read" | "request:command" | "request:sensitive" | "request:guest";
   limit: number;
 };
 
@@ -22,9 +22,13 @@ const SENSITIVE_PATH_SEGMENTS = [
 export const isHealthProbe = (pathname: string) =>
   pathname === "/api/health" || pathname === "/api/health/live";
 
+export const isGuestPath = (pathname: string) =>
+  pathname === "/guest" || pathname.startsWith("/guest/");
+
 export const requiresRequestAdmission = (request: NextRequest) => {
   const { pathname } = request.nextUrl;
   if (isHealthProbe(pathname) || request.method === "OPTIONS") return false;
+  if (isGuestPath(pathname)) return true;
   if (pathname.startsWith("/api/")) return true;
 
   // Server Actions and other mutating form requests use application page
@@ -34,6 +38,7 @@ export const requiresRequestAdmission = (request: NextRequest) => {
 
 export const classifyRequestBudget = (request: NextRequest): RequestBudget => {
   const { pathname } = request.nextUrl;
+  if (isGuestPath(pathname)) return { scope: "request:guest", limit: 60 };
   if (
     SENSITIVE_PATH_SEGMENTS.some((segment) => pathname.includes(segment)) ||
     pathname === "/sign-in" ||

@@ -3,6 +3,7 @@ import { performance } from "node:perf_hooks";
 import { writeFile } from "node:fs/promises";
 
 const BASE_URL = process.env.BENCH_BASE_URL || "http://127.0.0.1:3000";
+const requestHeaders = await performanceHeaders(BASE_URL, process.env.BENCH_SESSION_COOKIE);
 const ITERATIONS = Number(process.env.BENCH_ITERATIONS || 15);
 const WARMUP = Number(process.env.BENCH_WARMUP || 3);
 const ROUNDS = Math.max(1, Number(process.env.BENCH_ROUNDS || 1));
@@ -49,7 +50,10 @@ function summarize(route, samples) {
 async function hit(pathname) {
   const url = `${BASE_URL}${pathname}`;
   const started = performance.now();
-  const response = await fetch(url, { method: "GET" });
+  const response = await fetch(url, {
+    method: "GET",
+    headers: requestHeaders,
+  });
   const duration = performance.now() - started;
 
   if (!response.ok) {
@@ -159,7 +163,7 @@ async function main() {
   const booksGenresPath = "/api/books/genres";
   const recommendationsPath = "/api/books/recommendations?limit=10";
 
-  const bookListResponse = await fetch(`${BASE_URL}/api/books?limit=1&page=1`);
+  const bookListResponse = await fetch(`${BASE_URL}/api/books?limit=1&page=1`, { headers: requestHeaders });
   if (!bookListResponse.ok) {
     throw new Error(`Cannot resolve benchmark book id: ${bookListResponse.status}`);
   }
@@ -227,3 +231,4 @@ main().catch((error) => {
   console.error("Benchmark execution failed:", error);
   process.exit(1);
 });
+import { performanceHeaders } from "./performance-session.mjs";

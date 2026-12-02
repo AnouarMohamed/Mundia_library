@@ -23,8 +23,7 @@ import { unstable_cache } from "next/cache";
 import { db } from "@/database/drizzle";
 import { books, borrowRecords } from "@/database/schema";
 import { desc, eq, sql, and, inArray, notInArray } from "drizzle-orm";
-import { headers } from "next/headers";
-import ratelimit from "@/lib/ratelimit";
+import { enforceRateLimit } from "@/lib/security/api-request";
 import {
   guardToResponse,
   requireApprovedUser,
@@ -139,11 +138,9 @@ const getPersonalizedRecommendations = unstable_cache(
  */
 export async function GET(request: NextRequest) {
   try {
-    // Rate limiting to prevent abuse (applies to both authenticated and unauthenticated users)
-    // This endpoint returns personalized recommendations (if user is logged in) or high-rated books (if anonymous)
-    // Rate limiting provides protection against abuse while keeping it accessible for public pages
-    const ip = (await headers()).get("x-forwarded-for") || "127.0.0.1";
-    const { success } = await ratelimit.limit(ip);
+    const guard = await requireApprovedUser();
+    if (!guard.ok) return guardToResponse(guard);
+    const success = await enforceRateLimit();
 
     if (!success) {
       return NextResponse.json(
@@ -166,11 +163,6 @@ export async function GET(request: NextRequest) {
     let finalUserId: string | undefined;
 
     if (userId) {
-      const guard = await requireApprovedUser();
-      if (!guard.ok) {
-        return guardToResponse(guard);
-      }
-
       if (
         guard.user.role !== "ADMIN" &&
         guard.user.role !== "SUPER_ADMIN" &&

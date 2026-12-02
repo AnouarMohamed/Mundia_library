@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import Header from "@/components/Header";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import { requireApprovedUser } from "@/lib/security/auth-guards";
+import SiteFooter from "@/components/SiteFooter";
 
 /**
  * Root application layout component.
@@ -39,6 +40,7 @@ const Layout = async ({ children }: { children: ReactNode }) => {
       
       {/* Page Content */}
       {children}
+      <SiteFooter />
       <MobileBottomNav />
     </main>
   );

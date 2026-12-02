@@ -99,6 +99,15 @@ const Page = async ({
           </Link>
         </p>
       )}
+
+      {config.env.guestAccessEnabled && (
+        <div className="border-t border-[var(--mundia-line)] pt-5">
+          <Link href="/guest" prefetch={false} className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[var(--mundia-navy)] px-4 py-3 text-sm font-semibold text-[var(--mundia-navy)] hover:bg-[var(--mundia-panel)]">
+            Continue as guest <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+          <p className="mt-2 text-center text-xs leading-5 text-[var(--mundia-muted)]">Explore books and learning resources. Borrowing and downloads require member sign-in.</p>
+        </div>
+      )}
     </div>
   );
 };

@@ -88,6 +88,10 @@ const envSchema = z.object({
    */
   authMode: z.enum(["oidc", "local"]).optional(),
 
+  /** Anonymous bibliographic preview; never grants a member session. */
+  guestAccessEnabled: z.enum(["true", "false"]).default("true")
+    .transform((value) => value === "true"),
+
   /** Base URL for the API (used in client-side requests). */
   apiEndpoint: z.string().url().default("http://127.0.0.1:3000"),
   /** Production-grade API endpoint (often the same as apiEndpoint). */
@@ -181,6 +185,7 @@ const envSchema = z.object({
 const envData = {
   appEnvironment: process.env.APP_ENV,
   authMode: process.env.AUTH_MODE,
+  guestAccessEnabled: process.env.GUEST_ACCESS_ENABLED,
   apiEndpoint: process.env.NEXT_PUBLIC_API_ENDPOINT,
   prodApiEndpoint: process.env.NEXT_PUBLIC_PROD_API_ENDPOINT,
   imagekit: {

@@ -121,7 +121,7 @@ jobs:
           fi
 
           for i in {1..60}; do
-            if curl -sf "http://127.0.0.1:3000/api/books?limit=1" >/dev/null; then
+            if curl -sf "http://127.0.0.1:3000/api/health/live" >/dev/null; then
               echo "API server is ready"
               node scripts/nightly-load-test.mjs
               exit 0

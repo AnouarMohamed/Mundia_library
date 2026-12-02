@@ -11,10 +11,12 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import appConfig from "@/lib/config";
 
 import {
   admitRequest,
   requiresRequestAdmission,
+  isGuestPath,
 } from "@/lib/security/request-admission";
 
 const sessionCookieNames = [
@@ -119,6 +121,13 @@ const rejectedAdmissionResponse = (admission: Admission) => {
  * @returns {NextResponse} The response (either a redirect or a continuation)
  */
 export async function middleware(request: NextRequest) {
+  // Stop before rendering, admission, or any database work when disabled.
+  if (isGuestPath(request.nextUrl.pathname) && !appConfig.env.guestAccessEnabled) {
+    return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  if (isGuestPath(request.nextUrl.pathname) && !["GET", "HEAD"].includes(request.method)) {
+    return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" } });
+  }
   const admission = requiresRequestAdmission(request)
     ? await admitRequest(request)
     : undefined;
@@ -179,6 +188,8 @@ export async function middleware(request: NextRequest) {
 export const config = {
   runtime: "nodejs",
   matcher: [
+    // Public catalogue reads must also be admitted when prefetched as RSC.
+    "/guest/:path*",
     "/api/:path*",
     {
       source:

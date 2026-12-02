@@ -23,6 +23,7 @@ import {
   tooManyRequestsResponse,
 } from "@/lib/security/api-response";
 import { logError } from "@/lib/security/logger";
+import { requireApprovedUser, guardToResponse } from "@/lib/security/auth-guards";
 
 /**
  * Use Node.js runtime for DB access.
@@ -41,9 +42,10 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // Rate limiting to prevent abuse (applies to both authenticated and unauthenticated users)
-    // This endpoint returns public book data (book details, not user-specific)
-    // Rate limiting provides protection against abuse while keeping it accessible for public book pages
+    const guard = await requireApprovedUser();
+    if (!guard.ok) return guardToResponse(guard);
+
+    // Guest previews use a separate, restricted public projection.
     const success = await enforceRateLimit();
 
     if (!success) {

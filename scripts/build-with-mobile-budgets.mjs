@@ -6,6 +6,7 @@ const nextCli = fileURLToPath(
   new URL("../node_modules/next/dist/bin/next", import.meta.url),
 );
 const routeBudgets = new Map([
+  ["/guest", 120],
   ["/all-books", 120],
   ["/library", 165],
   ["/my-profile", 155],

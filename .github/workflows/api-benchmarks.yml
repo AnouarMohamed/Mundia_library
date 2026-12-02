@@ -152,14 +152,14 @@ jobs:
           fi
 
           for i in {1..60}; do
-            if curl -sf "http://127.0.0.1:3000/api/books?limit=1" >/dev/null; then
+            if curl -sf "http://127.0.0.1:3000/api/health/live" >/dev/null; then
               echo "API server is ready"
               break
             fi
             sleep 2
           done
 
-          if ! curl -sf "http://127.0.0.1:3000/api/books?limit=1" >/dev/null; then
+          if ! curl -sf "http://127.0.0.1:3000/api/health/live" >/dev/null; then
             echo "Server failed to start"
             cat /tmp/next-server.log
             exit 1

@@ -8,6 +8,8 @@ Mundiapolis Library is an authenticated university library system for Mundiapoli
 
 ## Users
 
+- Visitors who want to explore public book metadata before signing in. Guest
+  browsing never grants member permissions or access to personal information.
 - Students who need fast catalog search, clear availability, and low-friction borrow requests.
 - Library staff who need dense, reliable operational screens for approvals, circulation, and metadata maintenance.
 - Admins who need trustworthy dashboards, exports, reminders, and user management without hunting through visual noise.

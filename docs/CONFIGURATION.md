@@ -4,6 +4,18 @@ Configuration is loaded from environment variables and normalized in `lib/config
 
 Use `.env.example` as the safe template. Do not commit real secrets.
 
+## Guest exploration
+
+`GUEST_ACCESS_ENABLED` defaults to `true`. Visitors use **Continue as guest**
+on sign-in to browse the read-only `/guest` catalogue. Set it to `false` to
+hide that link and return 404 for guest pages. This never enables public
+registration or creates an authenticated identity.
+
+Guest requests, including prefetch, share a 60 requests/minute admission budget.
+Use the existing distributed limiter and trusted ingress configuration in
+protected deployments. Maintainer contact and acknowledgments live at `/about`.
+See [Guest access](./GUEST_ACCESS.md) for the risk assessment and public data boundary.
+
 ## Environment Files
 
 | File                         | Purpose                                              | Commit?           |

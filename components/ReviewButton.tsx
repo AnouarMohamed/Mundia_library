@@ -12,11 +12,13 @@
 
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import ReviewFormDialog from "@/components/ReviewFormDialog";
+import dynamic from "next/dynamic";
 import { MessageCircle } from "lucide-react";
 import { useReviewEligibility } from "@/hooks/useQueries";
 import type { ReviewEligibility } from "@/lib/services/reviews";
 import { useRouter } from "next/navigation";
+
+const ReviewFormDialog = dynamic(() => import("@/components/ReviewFormDialog"));
 
 /**
  * Props for ReviewButton
@@ -141,12 +143,12 @@ export default function ReviewButton({
       </Button>
 
       {/* The actual modal form for data entry */}
-      <ReviewFormDialog
+      {showDialog && <ReviewFormDialog
         bookId={bookId}
         isOpen={showDialog}
         onClose={() => setShowDialog(false)}
         onReviewSubmitted={handleReviewSubmitted}
-      />
+      />}
     </>
   );
 }

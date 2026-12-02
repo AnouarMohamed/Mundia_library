@@ -25,9 +25,8 @@ import {
   Path,
   SubmitHandler,
   useForm,
-  UseFormReturn,
 } from "react-hook-form";
-import { ZodType } from "zod";
+import type { $ZodType } from "zod/v4/core";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -42,17 +41,21 @@ import {
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { FIELD_NAMES, FIELD_TYPES, FIELD_PLACEHOLDERS } from "@/constants";
-import FileUpload from "@/components/FileUpload";
+import dynamic from "next/dynamic";
 import { showToast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+const FileUpload = dynamic(() => import("@/components/FileUpload"), {
+  loading: () => <output className="text-sm text-[var(--mundia-muted)]">Loading upload control…</output>,
+});
+
 /**
  * Props for the AuthForm component.
  */
-interface Props<T extends FieldValues> {
+interface Props<T extends FieldValues, TOutput extends FieldValues> {
   /** The Zod validation schema for the form. */
-  schema: ZodType<T>;
+  schema: $ZodType<TOutput, T>;
   /** Initial values for the form fields. */
   defaultValues: T;
   /**
@@ -61,7 +64,7 @@ interface Props<T extends FieldValues> {
    * @returns A promise resolving to a success flag and optional error messages.
    */
   onSubmit: (
-    data: T,
+    data: TOutput,
   ) => Promise<
     { success: true } | { success: false; error?: string; fieldError?: string }
   >;
@@ -75,7 +78,7 @@ interface Props<T extends FieldValues> {
   submitLabel?: string;
 }
 
-const AuthForm = <T extends FieldValues>({
+const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
   type,
   schema,
   defaultValues,
@@ -83,7 +86,7 @@ const AuthForm = <T extends FieldValues>({
   showHeader = true,
   showAlternateLink = true,
   submitLabel,
-}: Props<T>) => {
+}: Props<T, TOutput>) => {
   const router = useRouter();
   const isSignIn = type === "SIGN_IN";
   const [isHydrated, setIsHydrated] = useState(false);
@@ -93,7 +96,7 @@ const AuthForm = <T extends FieldValues>({
   /**
    * Initialize the form with Zod resolver.
    */
-  const form: UseFormReturn<T> = useForm({
+  const form = useForm<T, unknown, TOutput>({
     resolver: zodResolver(schema),
     defaultValues: defaultValues as DefaultValues<T>,
   });
@@ -102,7 +105,7 @@ const AuthForm = <T extends FieldValues>({
    * Centralized submit handler.
    * Handles server response, error mapping to form fields, and navigation.
    */
-  const handleSubmit: SubmitHandler<T> = async (data) => {
+  const handleSubmit: SubmitHandler<TOutput> = async (data) => {
     const result = await onSubmit(data);
 
     if (result.success) {

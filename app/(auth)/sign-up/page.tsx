@@ -15,8 +15,6 @@ const Page = () => (
       email: "",
       password: "",
       fullName: "",
-      // @ts-expect-error - undefined is used to show placeholder, but type expects number.
-      // The form component handles this and the schema validates it correctly.
       universityId: undefined,
       universityCard: "",
     }}

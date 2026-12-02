@@ -21,6 +21,7 @@ import {
   tooManyRequestsResponse,
 } from "@/lib/security/api-response";
 import { logError } from "@/lib/security/logger";
+import { requireApprovedUser, guardToResponse } from "@/lib/security/auth-guards";
 
 /**
  * Use Node.js runtime for DB access.
@@ -50,6 +51,8 @@ const getCachedGenres = unstable_cache(
  */
 export async function GET(_request: NextRequest) {
   try {
+    const guard = await requireApprovedUser();
+    if (!guard.ok) return guardToResponse(guard);
     // Rate limiting to prevent abuse
     const success = await enforceRateLimit();
 

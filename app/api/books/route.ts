@@ -26,6 +26,7 @@ import {
   tooManyRequestsResponse,
 } from "@/lib/security/api-response";
 import { logError } from "@/lib/security/logger";
+import { requireApprovedUser, guardToResponse } from "@/lib/security/auth-guards";
 
 /**
  * Force Node.js runtime for database connectivity and Redis access.
@@ -222,6 +223,8 @@ const getCachedBooksPage = unstable_cache(
  */
 export async function GET(request: NextRequest) {
   try {
+    const guard = await requireApprovedUser();
+    if (!guard.ok) return guardToResponse(guard);
     // 1. Rate Limiting: protect against automated scraping and abuse.
     const success = await enforceRateLimit();
     if (!success) {

@@ -11,6 +11,7 @@
 import { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { requireApprovedUser } from "@/lib/security/auth-guards";
+import SiteFooter from "@/components/SiteFooter";
 
 /**
  * Authentication layout component.
@@ -45,6 +46,7 @@ const Layout = async ({ children }: { children: ReactNode }) => {
           />
           {/* Auth form (children) */}
           {children}
+          <SiteFooter />
         </div>
       </section>
 

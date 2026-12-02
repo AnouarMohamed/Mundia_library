@@ -160,6 +160,13 @@ jobs:
           E2E_OTHER_USER_ID: 00000000-0000-4000-8000-000000000002
         run: npm run test:e2e
 
+      - name: Verify guest access can be disabled
+        env:
+          DATABASE_URL: postgresql://library:library@127.0.0.1:5432/library
+          GUEST_ACCESS_ENABLED: "false"
+          E2E_PORT: "3101"
+        run: npx playwright test tests/e2e/guest-disabled.spec.ts --workers=1
+
       - name: Build
         env:
           APP_ENV: development

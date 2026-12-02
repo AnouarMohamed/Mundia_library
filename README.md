@@ -82,6 +82,9 @@ membership check.
 
 ## Product capabilities
 
+- Anonymous catalogue exploration at `/guest`, with no borrowing or account
+  permissions; public acknowledgments and maintainer contact at `/about`.
+  See [Guest access](docs/GUEST_ACCESS.md) for controls and configuration.
 - Searchable physical catalog with borrowing, reservations, renewals, reviews,
   history, and availability.
 - Large legal learning-resource catalog with licence provenance and official

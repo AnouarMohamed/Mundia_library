@@ -5,6 +5,12 @@ import { GET } from "./route";
 import { db } from "@/database/drizzle";
 
 const enforceRateLimitMock = vi.hoisted(() => vi.fn());
+const requireApprovedUserMock = vi.hoisted(() => vi.fn());
+
+vi.mock("@/lib/security/auth-guards", () => ({
+  requireApprovedUser: requireApprovedUserMock,
+  guardToResponse: () => Response.json({ error: "Unauthorized" }, { status: 401 }),
+}));
 
 vi.mock("@/database/drizzle", () => ({
   db: {
@@ -25,6 +31,16 @@ describe("GET /api/books/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     enforceRateLimitMock.mockResolvedValue(true);
+    requireApprovedUserMock.mockResolvedValue({ ok: true });
+  });
+
+  it("rejects guests before reading full member-facing records", async () => {
+    requireApprovedUserMock.mockResolvedValueOnce({ ok: false, status: 401 });
+    const response = await GET(new NextRequest("http://localhost/api/books/550e8400-e29b-41d4-a716-446655440000"), {
+      params: Promise.resolve({ id: "550e8400-e29b-41d4-a716-446655440000" }),
+    });
+    expect(response.status).toBe(401);
+    expect(db.select).not.toHaveBeenCalled();
   });
 
   it("rejects invalid UUIDs before querying the database", async () => {

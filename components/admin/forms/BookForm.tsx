@@ -37,7 +37,7 @@ const BookForm = ({ type = "create", ...book }: Props) => {
 
   type BookFormValues = z.infer<typeof bookSchema>;
 
-  const form = useForm<BookFormValues>({
+  const form = useForm<z.input<typeof bookSchema>, unknown, BookFormValues>({
     resolver: zodResolver(bookSchema),
     defaultValues: {
       title: book.title || "",
@@ -189,13 +189,7 @@ const BookForm = ({ type = "create", ...book }: Props) => {
                   max={5}
                   placeholder={BOOK_FIELD_PLACEHOLDERS.rating}
                   {...field}
-                  value={
-                    field.value === undefined ||
-                    field.value === null ||
-                    field.value === 0
-                      ? ""
-                      : field.value
-                  }
+                  value={typeof field.value === "number" ? field.value : ""}
                   onChange={(e) => {
                     const value = e.target.value;
                     field.onChange(value === "" ? undefined : Number(value));
@@ -223,13 +217,7 @@ const BookForm = ({ type = "create", ...book }: Props) => {
                   max={10000}
                   placeholder={BOOK_FIELD_PLACEHOLDERS.totalCopies}
                   {...field}
-                  value={
-                    field.value === undefined ||
-                    field.value === null ||
-                    field.value === 0
-                      ? ""
-                      : field.value
-                  }
+                  value={typeof field.value === "number" ? field.value : ""}
                   onChange={(e) => {
                     const value = e.target.value;
                     field.onChange(value === "" ? undefined : Number(value));
@@ -392,13 +380,7 @@ const BookForm = ({ type = "create", ...book }: Props) => {
                       max={new Date().getFullYear()}
                       placeholder={BOOK_FIELD_PLACEHOLDERS.publicationYear}
                       {...field}
-                      value={
-                        field.value === undefined ||
-                        field.value === null ||
-                        field.value === 0
-                          ? ""
-                          : field.value
-                      }
+                      value={typeof field.value === "number" ? field.value : ""}
                       onChange={(e) => {
                         const value = e.target.value;
                         field.onChange(
@@ -467,13 +449,7 @@ const BookForm = ({ type = "create", ...book }: Props) => {
                       min={1}
                       placeholder={BOOK_FIELD_PLACEHOLDERS.pageCount}
                       {...field}
-                      value={
-                        field.value === undefined ||
-                        field.value === null ||
-                        field.value === 0
-                          ? ""
-                          : field.value
-                      }
+                      value={typeof field.value === "number" ? field.value : ""}
                       onChange={(e) => {
                         const value = e.target.value;
                         field.onChange(

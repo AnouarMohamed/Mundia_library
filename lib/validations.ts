@@ -63,12 +63,7 @@ export const signUpSchema = z.object({
 /**
  * Validation schema for the student login (sign-in) form.
  */
-export const signInSchema = z.object({
-  /** User email. */
-  email: z.string().max(254).email(),
-  /** User password. */
-  password: z.string().min(1).max(128),
-});
+export { signInSchema } from "./validations/sign-in";
 
 /**
  * Validation schema for creating or updating a book record.
