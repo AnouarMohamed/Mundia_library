@@ -63,6 +63,7 @@ class MembershipRecipientConfiguration {
     ): OAuth2AuthorizedClientService = InMemoryOAuth2AuthorizedClientService(registrations)
 
     @Bean
+    @Suppress("DEPRECATION") // Spring Security's OAuth handler has not adopted Spring 7.1's ErrorHandler API yet.
     fun membershipTokenRestClient(
         properties: MembershipRecipientClientProperties,
         observationRegistry: ObservationRegistry,

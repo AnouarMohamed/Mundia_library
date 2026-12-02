@@ -13,6 +13,7 @@ import com.mundiapolis.library.digitalcontent.service.DigitalAssetReader
 import com.mundiapolis.library.digitalcontent.service.DigitalContentService
 import com.mundiapolis.library.digitalcontent.service.DisabledDownloadUrlSigner
 import com.mundiapolis.library.digitalcontent.service.DisabledQuarantineUploadAuthorizer
+import com.mundiapolis.library.digitalcontent.service.DownloadUrlSigner
 import com.mundiapolis.library.digitalcontent.service.ExternalResourceService
 import com.mundiapolis.library.digitalcontent.service.ExternalResourceStore
 import com.mundiapolis.library.digitalcontent.service.IngestionService
@@ -20,6 +21,7 @@ import com.mundiapolis.library.digitalcontent.service.IngestionStore
 import com.mundiapolis.library.digitalcontent.service.MalwareScanService
 import com.mundiapolis.library.digitalcontent.service.MalwareScanStore
 import com.mundiapolis.library.digitalcontent.service.PromotionObjectStore
+import com.mundiapolis.library.digitalcontent.service.PromotionBlockedJobs
 import com.mundiapolis.library.digitalcontent.service.PromotionStore
 import com.mundiapolis.library.digitalcontent.service.QuarantineUploadAuthorizer
 import com.mundiapolis.library.digitalcontent.service.S3ObjectPromoter
@@ -185,18 +187,26 @@ class ApplicationConfiguration {
     @Bean
     fun assetPromotionHealthIndicator(
         worker: ObjectProvider<AssetPromotionWorker>,
+        blockedJobs: PromotionBlockedJobs,
         properties: PromotionProperties,
         clock: Clock,
     ): HealthIndicator = HealthIndicator {
         if (!properties.enabled) return@HealthIndicator Health.up().withDetail("enabled", false).build()
         val snapshot = worker.ifAvailable?.healthSnapshot(clock.instant())
             ?: return@HealthIndicator Health.down().withDetail("enabled", true).build()
+        val blocked = try {
+            blockedJobs.count()
+        } catch (_: Exception) {
+            return@HealthIndicator Health.down().withDetail("enabled", true).build()
+        }
         val health = when {
+            blocked > 0 -> Health.down()
             snapshot.ready -> Health.up()
             snapshot.starting -> Health.outOfService()
             else -> Health.down()
         }
         health.withDetail("enabled", true)
+            .withDetail("blocked", blocked)
             .withDetail("consecutiveFailures", snapshot.consecutiveFailures)
             .withDetail("lastSuccessfulCycle", snapshot.lastSuccessfulCycle?.toString() ?: "never")
             .build()

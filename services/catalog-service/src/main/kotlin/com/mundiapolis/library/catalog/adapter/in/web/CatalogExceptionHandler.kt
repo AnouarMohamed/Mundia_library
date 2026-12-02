@@ -44,7 +44,7 @@ class CatalogExceptionHandler {
 
     @ExceptionHandler(ReviewNotEligibleException::class)
     fun reviewNotEligible(exception: ReviewNotEligibleException): ProblemDetail =
-        problem(HttpStatus.UNPROCESSABLE_ENTITY, "review_not_eligible", exception.message)
+        problem(HttpStatus.UNPROCESSABLE_CONTENT, "review_not_eligible", exception.message)
 
     private fun problem(status: HttpStatus, code: String, detail: String?): ProblemDetail =
         ProblemDetail.forStatusAndDetail(status, requireNotNull(detail)).apply {

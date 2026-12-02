@@ -17,7 +17,6 @@ kotlin {
         allWarningsAsErrors = true
         freeCompilerArgs.addAll(
             "-Xjsr305=strict",
-            "-Xannotation-default-target=param-property",
             "-Xconsistent-data-class-copy-visibility",
         )
     }

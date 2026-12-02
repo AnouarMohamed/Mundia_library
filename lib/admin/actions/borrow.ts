@@ -304,7 +304,7 @@ export const updateOverdueFines = async (customFineAmount?: number) => {
   // Dynamic import to resolve circular dependency with config.ts
   const { getDailyFineAmountForCalculation } = await import("./config");
   const dailyFineAmount =
-    customFineAmount || (await getDailyFineAmountForCalculation());
+    customFineAmount ?? (await getDailyFineAmountForCalculation());
 
   const overdueRecords = await db
     .select({
@@ -381,7 +381,7 @@ export const forceUpdateOverdueFines = async (customFineAmount?: number) => {
 
   const { getDailyFineAmountForCalculation } = await import("./config");
   const dailyFineAmount =
-    customFineAmount || (await getDailyFineAmountForCalculation());
+    customFineAmount ?? (await getDailyFineAmountForCalculation());
 
   const overdueRecords = await db
     .select({
@@ -470,6 +470,8 @@ export const returnBook = async (recordId: string) => {
     if (!guard.ok) return guardToActionError(guard);
 
     const today = new Date().toISOString().split("T")[0];
+    const { getDailyFineAmountForCalculation } = await import("./config");
+    const dailyFineAmount = await getDailyFineAmountForCalculation();
 
     const result = await db.transaction(async (tx) => {
       const [record] = await tx
@@ -505,7 +507,7 @@ export const returnBook = async (recordId: string) => {
           )
         : 0;
       const fineAmount =
-        daysOverdue > 0 ? (daysOverdue * 1.0).toFixed(2) : "0.00";
+        daysOverdue > 0 ? (daysOverdue * dailyFineAmount).toFixed(2) : "0.00";
 
       const [returnedRecord] = await tx
         .update(borrowRecords)

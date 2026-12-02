@@ -4,6 +4,7 @@ import com.mundiapolis.library.digitalcontent.adapter.outbound.persistence.jooq.
 import com.mundiapolis.library.digitalcontent.adapter.outbound.persistence.jooq.generated.Tables.DIGITAL_CONTENT_INGESTION
 import com.mundiapolis.library.digitalcontent.adapter.outbound.persistence.jooq.generated.Tables.DIGITAL_CONTENT_PROMOTION_JOB
 import com.mundiapolis.library.digitalcontent.service.PromotedObject
+import com.mundiapolis.library.digitalcontent.service.PromotionBlockedJobs
 import com.mundiapolis.library.digitalcontent.service.PromotionClaim
 import com.mundiapolis.library.digitalcontent.service.PromotionConflictException
 import com.mundiapolis.library.digitalcontent.service.PromotionLeaseLostException
@@ -20,7 +21,12 @@ import java.util.UUID
 @Repository
 class JooqPromotionStore(
     private val dsl: DSLContext,
-) : PromotionStore {
+) : PromotionStore, PromotionBlockedJobs {
+    override fun count(): Int = dsl.fetchCount(
+        DIGITAL_CONTENT_PROMOTION_JOB,
+        DIGITAL_CONTENT_PROMOTION_JOB.STATE.eq("BLOCKED"),
+    )
+
     @Transactional
     override fun claim(now: Instant, leaseDuration: Duration): PromotionClaim? {
         val timestamp = now.utc()

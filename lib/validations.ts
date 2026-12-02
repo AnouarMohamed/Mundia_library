@@ -1,8 +1,15 @@
 import { z } from "zod";
 
+const toFormNumber = (value: unknown) =>
+  value === "" || value === null || value === undefined
+    ? undefined
+    : typeof value === "symbol"
+      ? Number.NaN
+      : Number(value);
+
 /**
  * Validation schema for the student registration (sign-up) form.
- * 
+ *
  * Requirements:
  * - fullName: Required, 3-255 characters.
  * - email: Required, valid email format.
@@ -31,24 +38,20 @@ export const signUpSchema = z.object({
     .max(128, "Password must be at most 128 characters"),
   /** Numeric university ID. Preprocessed to handle empty string inputs. */
   universityId: z.preprocess(
-    (val) => {
-      // Convert empty string, null, or undefined to undefined
-      if (val === "" || val === null || val === undefined) {
-        return undefined;
-      }
-      return val;
-    },
-    z.coerce
+    toFormNumber,
+    z
       .number({
-        required_error: "University ID is required",
-        invalid_type_error: "University ID must be a number",
+        error: (issue) =>
+          issue.input === undefined
+            ? "University ID is required"
+            : "University ID must be a number",
       })
       .int("University ID must be a whole number (no decimals)")
       .min(1, "University ID must be a positive number")
       .max(
         99999999,
-        "University ID is too large. Maximum allowed 8-digit number"
-      )
+        "University ID is too large. Maximum allowed 8-digit number",
+      ),
   ),
   /** URL or reference to the uploaded university card image. */
   universityCard: z
@@ -69,7 +72,7 @@ export const signInSchema = z.object({
 
 /**
  * Validation schema for creating or updating a book record.
- * 
+ *
  * This schema covers core bibliographic data and inventory tracking.
  */
 export const bookSchema = z.object({
@@ -102,23 +105,33 @@ export const bookSchema = z.object({
     .min(2, "Genre must be at least 2 characters")
     .max(50, "Genre must be less than 50 characters"),
   /** Average star rating (1-5). */
-  rating: z.coerce
-    .number({
-      required_error: "Rating is required",
-      invalid_type_error: "Rating must be a number",
-    })
-    .int("Rating must be a whole number")
-    .min(1, "Rating must be at least 1 star")
-    .max(5, "Rating cannot exceed 5 stars"),
+  rating: z.preprocess(
+    toFormNumber,
+    z
+      .number({
+        error: (issue) =>
+          issue.input === undefined
+            ? "Rating is required"
+            : "Rating must be a number",
+      })
+      .int("Rating must be a whole number")
+      .min(1, "Rating must be at least 1 star")
+      .max(5, "Rating cannot exceed 5 stars"),
+  ),
   /** Total number of copies owned by the library. */
-  totalCopies: z.coerce
-    .number({
-      required_error: "Total copies is required",
-      invalid_type_error: "Total copies must be a number",
-    })
-    .int("Total copies must be a whole number")
-    .positive("Total copies must be a positive number")
-    .lte(10000, "Total copies cannot exceed 10,000"),
+  totalCopies: z.preprocess(
+    toFormNumber,
+    z
+      .number({
+        error: (issue) =>
+          issue.input === undefined
+            ? "Total copies is required"
+            : "Total copies must be a number",
+      })
+      .int("Total copies must be a whole number")
+      .positive("Total copies must be a positive number")
+      .lte(10000, "Total copies cannot exceed 10,000"),
+  ),
   /** URL to the hosted cover image. */
   coverUrl: z
     .string()
@@ -130,7 +143,7 @@ export const bookSchema = z.object({
     .min(1, "Primary color is required")
     .regex(
       /^#[0-9A-F]{6}$/i,
-      "Primary color must be a valid hex color (e.g., #FF5733)"
+      "Primary color must be a valid hex color (e.g., #FF5733)",
     ),
   /** URL to a video trailer or introduction. */
   videoUrl: z
@@ -151,13 +164,13 @@ export const bookSchema = z.object({
   /** Year of publication (1000 - Current Year). */
   publicationYear: z.coerce
     .number({
-      invalid_type_error: "Publication year must be a number",
+      error: "Publication year must be a number",
     })
     .int("Publication year must be a whole number")
     .min(1000, "Publication year must be at least 1000")
     .max(
       new Date().getFullYear(),
-      `Publication year cannot exceed ${new Date().getFullYear()}`
+      `Publication year cannot exceed ${new Date().getFullYear()}`,
     )
     .optional(),
   /** Publishing house. */
@@ -175,7 +188,7 @@ export const bookSchema = z.object({
   /** Total number of pages. */
   pageCount: z.coerce
     .number({
-      invalid_type_error: "Page count must be a number",
+      error: "Page count must be a number",
     })
     .int("Page count must be a whole number")
     .positive("Page count must be a positive number")

@@ -37,6 +37,11 @@ interface PromotionStore {
     fun block(claim: PromotionClaim, errorCode: String, failedAt: Instant)
 }
 
+/** A blocked promotion needs operator intervention and must fail readiness. */
+fun interface PromotionBlockedJobs {
+    fun count(): Int
+}
+
 fun interface ObjectPromoter {
     fun promote(claim: PromotionClaim): PromotedObject
 }

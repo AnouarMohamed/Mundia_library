@@ -134,7 +134,8 @@ export async function getDailyFineAmountForCalculation(): Promise<number> {
     CONFIG_KEYS.DAILY_FINE_AMOUNT,
     "1.00"
   );
-  return parseFloat(value) || 1.0;
+  const amount = Number.parseFloat(value);
+  return Number.isFinite(amount) && amount >= 0 ? amount : 1.0;
 }
 
 // Set daily fine amount
@@ -146,6 +147,10 @@ export async function setDailyFineAmount(
   updatedBy?: string
 ): Promise<{ success: boolean; error?: string }> {
   const guard = await assertAdmin();
+
+  if (!Number.isFinite(amount) || amount < 0) {
+    return { success: false, error: "Invalid daily fine amount" };
+  }
 
   return setConfigValueInStorage(
     CONFIG_KEYS.DAILY_FINE_AMOUNT,

@@ -40,6 +40,8 @@ requests and independently verifies checksum, size, media type, KMS key, object
 version, ETag, and metadata before completing the lease. Private bucket,
 lifecycle, GuardDuty, queue, and least-privilege IAM infrastructure remain a
 deployment gate and must not be inferred from application code alone.
+When enabled, promotion readiness fails if a job is blocked or the promotion
+store is unavailable; blocked jobs require operator review.
 
 The packaged application defaults `spring.flyway.enabled` to `false`.
 `bootRun` explicitly opts into Flyway for the single-role local database; this

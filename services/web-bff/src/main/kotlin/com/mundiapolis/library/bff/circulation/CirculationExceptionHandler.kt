@@ -50,7 +50,7 @@ class CirculationExceptionHandler {
 
     @ExceptionHandler(CirculationIneligibleException::class)
     fun ineligible(): ProblemDetail = problem(
-        HttpStatus.UNPROCESSABLE_ENTITY,
+        HttpStatus.UNPROCESSABLE_CONTENT,
         "circulation_ineligible",
         "The circulation request is not currently eligible",
     )

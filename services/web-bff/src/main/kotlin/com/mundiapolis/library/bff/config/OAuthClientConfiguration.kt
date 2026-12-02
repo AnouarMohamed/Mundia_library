@@ -213,6 +213,7 @@ class OAuthClientConfiguration {
     }
 }
 
+@Suppress("DEPRECATION") // Spring Security's OAuth handler has not adopted Spring 7.1's ErrorHandler API yet.
 internal fun RestClient.Builder.withOAuthTokenProtocolSupport(): RestClient.Builder =
     configureMessageConverters { converters ->
         converters.disableDefaults()

@@ -442,6 +442,8 @@ independent `HeadObject` checksum, size, media-type, KMS-key, metadata, version,
 and ETag verification. Only that receipt can publish the database asset. The
 private bucket, lifecycle, GuardDuty plan, queue, and IAM Terraform remain a
 deployment gate; enabling code alone does not provision or authorize AWS.
+When promotion is enabled, blocked jobs fail readiness until an operator
+investigates and resolves them.
 
 ## Secrets Handling
 

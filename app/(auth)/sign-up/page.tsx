@@ -10,9 +10,6 @@ import { signUp } from "@/lib/actions/auth";
 const Page = () => (
   <AuthForm
     type="SIGN_UP"
-    // @ts-expect-error - signUpSchema uses z.preprocess which creates a ZodEffects type
-    // with input type 'unknown', but AuthCredentials expects 'number'. The schema
-    // correctly validates and transforms the input to number at runtime.
     schema={signUpSchema}
     defaultValues={{
       email: "",

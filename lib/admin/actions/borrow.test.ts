@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { approveBorrowRequest } from "./borrow";
+import { approveBorrowRequest, returnBook } from "./borrow";
 import { db } from "@/database/drizzle";
+import { getDailyFineAmountForCalculation } from "./config";
 
 const requireAdminMock = vi.hoisted(() => vi.fn());
 
@@ -44,6 +45,10 @@ vi.mock("@/lib/security/logger", () => ({
   logError: vi.fn(),
 }));
 
+vi.mock("./config", () => ({
+  getDailyFineAmountForCalculation: vi.fn(),
+}));
+
 describe("approveBorrowRequest", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -72,9 +77,11 @@ describe("approveBorrowRequest", () => {
       select: vi.fn().mockReturnValue({
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([
-              { bookId: "book-1", userId: "user-1", status: "PENDING" },
-            ]),
+            limit: vi
+              .fn()
+              .mockResolvedValue([
+                { bookId: "book-1", userId: "user-1", status: "PENDING" },
+              ]),
           }),
         }),
       }),
@@ -118,9 +125,11 @@ describe("approveBorrowRequest", () => {
       select: vi.fn().mockReturnValue({
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([
-              { bookId: "book-1", userId: "user-1", status: "PENDING" },
-            ]),
+            limit: vi
+              .fn()
+              .mockResolvedValue([
+                { bookId: "book-1", userId: "user-1", status: "PENDING" },
+              ]),
           }),
         }),
       }),
@@ -163,9 +172,11 @@ describe("approveBorrowRequest", () => {
       select: vi.fn().mockReturnValue({
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([
-              { bookId: "book-1", userId: "user-1", status: "PENDING" },
-            ]),
+            limit: vi
+              .fn()
+              .mockResolvedValue([
+                { bookId: "book-1", userId: "user-1", status: "PENDING" },
+              ]),
           }),
         }),
       }),
@@ -186,5 +197,59 @@ describe("approveBorrowRequest", () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toBe("Book is no longer available");
+  });
+});
+
+describe("returnBook", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireAdminMock.mockResolvedValue({
+      ok: true,
+      user: { id: "admin-1", role: "ADMIN", status: "APPROVED" },
+    });
+  });
+
+  it("uses the configured daily rate for a returned loan", async () => {
+    vi.mocked(getDailyFineAmountForCalculation).mockResolvedValue(2.5);
+    const sets: Array<Record<string, unknown>> = [];
+    const tx = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([
+              {
+                bookId: "book-1",
+                userId: "user-1",
+                dueDate: "2020-01-01",
+                borrowedBy: "admin-1",
+                status: "BORROWED",
+              },
+            ]),
+          }),
+        }),
+      }),
+      update: vi.fn().mockReturnValue({
+        set: vi.fn((values) => {
+          sets.push(values);
+          return {
+            where: vi.fn().mockReturnValue({
+              returning: vi.fn().mockResolvedValue([{ id: "record-1" }]),
+            }),
+          };
+        }),
+      }),
+    };
+    vi.mocked(db.transaction).mockImplementation(async (callback: any) =>
+      callback(tx),
+    );
+
+    const result = await returnBook("record-1");
+
+    expect(result.success).toBe(true);
+    expect(sets[0]?.fineAmount).toBe(
+      (
+        (result.success && "data" in result ? result.data.daysOverdue : 0) * 2.5
+      ).toFixed(2),
+    );
   });
 });
