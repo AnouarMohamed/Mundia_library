@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInSchema, signUpSchema } from "./validations";
+import {
+  signInSchema,
+  studentRegistrationDetailsSchema,
+} from "./validations";
 
 const options = { fields: {}, shouldUseNativeValidation: false };
 
@@ -14,14 +17,12 @@ describe("Zod 4 form integration", () => {
     expect(result.errors).toHaveProperty("email.message");
     expect(result.errors).toHaveProperty("password.message");
   });
-  it("preserves registration transforms", async () => {
-    const result = await zodResolver(signUpSchema)(
+  it("preserves post-verification registration transforms", async () => {
+    const result = await zodResolver(studentRegistrationDetailsSchema)(
       {
-        email: "student@example.com",
         password: "longpassword",
         fullName: "Test Student",
         universityId: "12345678",
-        universityCard: "card.jpg",
       },
       undefined,
       options,

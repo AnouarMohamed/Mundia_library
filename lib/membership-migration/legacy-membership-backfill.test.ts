@@ -42,6 +42,15 @@ describe("legacy membership backfill", () => {
     expect(plan.findings.flatMap((finding) => finding.fields).some((field) => field.startsWith("emailDuplicate:"))).toBe(true);
   });
 
+  it("imports members without collecting a student card", () => {
+    const member = record("3", "ADMIN");
+    member.universityCard = null;
+    const plan = planLegacyMembershipBackfill([member]);
+
+    expect(plan.status).toBe("READY");
+    expect(plan.batches[0]!.items[0]!.evidenceReferenceSha256).toBeNull();
+  });
+
   it("applies and reconciles immutable privacy-safe counts", async () => {
     const batch = planLegacyMembershipBackfill([record("1", "ADMIN")]).batches[0]!;
     const receipt = {

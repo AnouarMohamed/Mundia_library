@@ -12,7 +12,7 @@ export interface LegacyMembershipRecord {
   universityId: number;
   status: "PENDING" | "APPROVED" | "REJECTED";
   role: "USER" | "ADMIN" | "SUPER_ADMIN";
-  universityCard: string;
+  universityCard: string | null;
   maxActiveLoans: number;
   currentActiveLoans: number;
   hasUnpaidOverdueFines: boolean;
@@ -32,7 +32,7 @@ export interface LegacyMembershipImportItem {
   hasUnpaidOverdueFines: boolean;
   createdAt: string;
   updatedAt: string;
-  evidenceReferenceSha256: string;
+  evidenceReferenceSha256: string | null;
   contentSha256: string;
 }
 
@@ -66,11 +66,14 @@ export function planLegacyMembershipBackfill(
   for (const record of records.toSorted((left, right) => left.id.localeCompare(right.id))) {
     const invalid = invalidFields(record);
     const normalizedEmail = record.email.trim().toLowerCase();
-    const evidenceDigest = digest(record.universityCard.trim());
+    const evidenceReference = record.universityCard?.trim();
+    const evidenceDigest = evidenceReference ? digest(evidenceReference) : null;
     duplicate(memberIds, record.id.toLowerCase(), "memberId", invalid);
     duplicateMap(emails, normalizedEmail, record.id, "email", invalid);
     duplicateMap(universityIds, record.universityId, record.id, "universityId", invalid);
-    duplicateMap(evidenceDigests, evidenceDigest, record.id, "evidenceReference", invalid);
+    if (evidenceDigest) {
+      duplicateMap(evidenceDigests, evidenceDigest, record.id, "evidenceReference", invalid);
+    }
     if (invalid.length > 0) {
       findings.push({ memberId: record.id, fields: [...new Set(invalid)].sort() });
       continue;
@@ -149,14 +152,14 @@ export async function applyLegacyMembershipBatch(input: {
     result.sourceRevision !== input.batch.sourceRevision ||
     evidence.sourceRevision !== input.batch.sourceRevision ||
     evidence.memberCount !== input.batch.items.length ||
-    evidence.quarantinedEvidenceCount !== input.batch.items.length
+    evidence.quarantinedEvidenceCount !== input.batch.items.filter((item) => item.evidenceReferenceSha256).length
   ) throw new Error("Membership reconciliation evidence does not match the applied batch");
   return evidence;
 }
 
 function normalize(
   record: LegacyMembershipRecord,
-  evidenceReferenceSha256: string,
+  evidenceReferenceSha256: string | null,
 ): Omit<LegacyMembershipImportItem, "contentSha256"> {
   return {
     memberId: record.id.toLowerCase(),
@@ -182,7 +185,10 @@ function invalidFields(record: LegacyMembershipRecord): string[] {
     [...email].some((character) => character.charCodeAt(0) < 33 || character.charCodeAt(0) > 126)) invalid.push("email");
   if (!record.fullName.trim() || record.fullName.trim().length > 200 || hasControl(record.fullName.trim())) invalid.push("fullName");
   if (!Number.isSafeInteger(record.universityId) || record.universityId <= 0) invalid.push("universityId");
-  if (!record.universityCard.trim() || record.universityCard.trim().length > 4_096 || hasControl(record.universityCard.trim())) invalid.push("universityCard");
+  if (
+    record.universityCard !== null &&
+    (!record.universityCard.trim() || record.universityCard.trim().length > 4_096 || hasControl(record.universityCard.trim()))
+  ) invalid.push("universityCard");
   if (!Number.isSafeInteger(record.maxActiveLoans) || record.maxActiveLoans < 0 || record.maxActiveLoans > 100) invalid.push("maxActiveLoans");
   if (!Number.isSafeInteger(record.currentActiveLoans) || record.currentActiveLoans < 0 || record.currentActiveLoans > record.maxActiveLoans) invalid.push("currentActiveLoans");
   if (!record.createdAt || !Number.isFinite(record.createdAt.valueOf())) invalid.push("createdAt");
@@ -197,7 +203,7 @@ function itemSha256(item: Omit<LegacyMembershipImportItem, "contentSha256">): st
     String(item.universityId), item.status, item.role, String(item.maxActiveLoans),
     String(item.currentActiveLoans), String(item.hasUnpaidOverdueFines),
     String(new Date(item.createdAt).valueOf()), String(new Date(item.updatedAt).valueOf()),
-    item.evidenceReferenceSha256,
+    item.evidenceReferenceSha256 ?? "",
   ]));
 }
 
@@ -248,7 +254,9 @@ async function safeReceipt(response: Response): Promise<Record<string, unknown>>
   if (
     typeof receipt.manifestSha256 !== "string" || !/^[0-9a-f]{64}$/.test(receipt.manifestSha256) ||
     typeof receipt.sourceRevision !== "string" || !/^[0-9a-f]{64}$/.test(receipt.sourceRevision) ||
-    !Number.isSafeInteger(receipt.memberCount) || !Number.isSafeInteger(receipt.quarantinedEvidenceCount)
+    !Number.isSafeInteger(receipt.memberCount) ||
+    !Number.isSafeInteger(receipt.quarantinedEvidenceCount) ||
+    (receipt.quarantinedEvidenceCount as number) < 0
   ) throw new Error("Membership receipt is invalid");
   return receipt;
 }

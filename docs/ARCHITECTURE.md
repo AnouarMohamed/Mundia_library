@@ -3,9 +3,9 @@
 Mundiapolis Library is in a controlled strangler migration. The current Vercel
 deployment still serves the Next.js application, while new product slices are
 implemented as a static React SPA behind a Kotlin Web BFF and five implemented
-domain-owned Kotlin/Spring services. A sixth Search and Discovery boundary is
-accepted and reserved but intentionally not implemented. This document
-distinguishes implemented code from future deployment state.
+domain-owned Kotlin/Spring services. Search and Discovery has a security and
+API skeleton, but durable ingestion and usable search remain unimplemented.
+This document distinguishes implemented code from future deployment state.
 
 ## Architecture at a glance
 
@@ -31,7 +31,7 @@ flowchart TB
     Circulation["Circulation"]
     Digital["Digital Content"]
     Notification["Notification"]
-    Discovery["Discovery (planned)"]
+    Discovery["Discovery (skeleton; not ready)"]
   end
 
   subgraph Data["Private managed data plane"]
@@ -89,7 +89,7 @@ documented gates pass.
 | Circulation | Copies, loans, reservations, policy revisions, operational queues | Member identity authority, bibliographic content |
 | Digital Content | Licence evidence, quarantine, asset manifests, scan/publication state, download authorization | Catalog search, unverified file hosting |
 | Notification | Inbox, preferences, delivery attempts, provider suppression state | Source domain aggregates |
-| Discovery (planned) | Disposable search projections, OpenSearch mappings, ranking, facets, suggestions, reindex control | Source aggregates, member behavior, borrowing/download authorization |
+| Discovery (skeleton; not ready) | Eventually: disposable search projections, OpenSearch mappings, ranking, facets, suggestions, reindex control | Source aggregates, member behavior, borrowing/download authorization |
 | SPA | Presentation and accessible interaction | Secrets, OAuth tokens, authorization decisions |
 | Next.js shell | Routes not yet cut over | New service-owned schemas |
 

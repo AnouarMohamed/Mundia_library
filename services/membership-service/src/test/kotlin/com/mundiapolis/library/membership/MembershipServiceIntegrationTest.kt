@@ -509,6 +509,70 @@ class MembershipServiceIntegrationTest {
     }
 
     @Test
+    fun `legacy import accepts a verified student without a card`() {
+        val importId = UUID.fromString("80000000-0000-5000-8000-000000000010")
+        val memberId = UUID.fromString("90000000-0000-4000-8000-000000000010")
+        val sourceRevision = "d".repeat(64)
+        val createdAt = Instant.parse("2025-09-01T10:15:30Z")
+        val updatedAt = Instant.parse("2026-09-01T10:15:30Z")
+        val contentSha256 = legacyContentSha256(
+            memberId,
+            "verified-student@mundiapolis.ma",
+            "Verified Student",
+            998878,
+            "PENDING",
+            "USER",
+            5,
+            0,
+            false,
+            createdAt,
+            updatedAt,
+            null,
+        )
+        val body = """
+            {
+              "sourceRevision":"$sourceRevision",
+              "items":[{
+                "memberId":"$memberId",
+                "email":"verified-student@mundiapolis.ma",
+                "fullName":"Verified Student",
+                "universityId":998878,
+                "status":"PENDING",
+                "role":"USER",
+                "maxActiveLoans":5,
+                "currentActiveLoans":0,
+                "hasUnpaidOverdueFines":false,
+                "createdAt":"$createdAt",
+                "updatedAt":"$updatedAt",
+                "evidenceReferenceSha256":null,
+                "contentSha256":"$contentSha256"
+              }]
+            }
+        """.trimIndent()
+
+        mockMvc.perform(
+            put("/api/v1/members/legacy-imports/$importId")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .with(importJwt("membership-importer")),
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.memberCount").value(1))
+            .andExpect(jsonPath("$.quarantinedEvidenceCount").value(0))
+            .andExpect(jsonPath("$.replayed").value(false))
+
+        mockMvc.perform(
+            get("/api/v1/members/legacy-imports/$importId")
+                .with(importJwt("membership-importer")),
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.quarantinedEvidenceCount").value(0))
+
+        val quarantine = DSL.table(DSL.name("membership_legacy_evidence_quarantine"))
+        assertThat(dsl.fetchCount(quarantine)).isZero()
+    }
+
+    @Test
     fun `verified evidence transfer is actor bound replay safe and privacy preserving`() {
         val transferId = UUID.fromString("81000000-0000-5000-8000-000000000008")
         val evidenceId = UUID.fromString("82000000-0000-4000-8000-000000000008")
@@ -771,14 +835,14 @@ class MembershipServiceIntegrationTest {
         hasUnpaidFines: Boolean,
         createdAt: Instant,
         updatedAt: Instant,
-        evidenceDigest: String,
+        evidenceDigest: String?,
     ): String {
         val canonical = buildString {
             append("membership-legacy-item-v1")
             listOf(
                 memberId.toString(), email, fullName, universityId.toString(), status, role,
                 maximumLoans.toString(), activeLoans.toString(), hasUnpaidFines.toString(),
-                createdAt.toEpochMilli().toString(), updatedAt.toEpochMilli().toString(), evidenceDigest,
+                createdAt.toEpochMilli().toString(), updatedAt.toEpochMilli().toString(), evidenceDigest ?: "",
             ).forEach { value -> append('\u001f').append(value.length).append(':').append(value) }
         }
         return HexFormat.of().formatHex(

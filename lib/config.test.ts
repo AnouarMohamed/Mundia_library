@@ -4,6 +4,7 @@ const managedKeys = [
   "NODE_ENV",
   "NEXT_PHASE",
   "APP_ENV",
+  "NEXTAUTH_URL",
   "AUTH_MODE",
   "DATABASE_URL",
   "RATE_LIMIT_BACKEND",
@@ -14,6 +15,12 @@ const managedKeys = [
   "TRUST_PROXY_HEADERS",
   "DISABLE_RATE_LIMIT",
   "ALLOW_PUBLIC_SIGNUP",
+  "ENABLE_VERIFIED_STUDENT_SIGNUP",
+  "STUDENT_EMAIL_DOMAINS",
+  "STUDENT_REGISTRATION_SENDER_EMAIL",
+  "STUDENT_REGISTRATION_SENDER_NAME",
+  "BREVO_API_KEY",
+  "RESEND_TOKEN",
   "ENABLE_WORKFLOWS",
   "OIDC_ISSUER",
   "OIDC_CLIENT_ID",
@@ -28,6 +35,7 @@ const originalValues = new Map(
 
 const setValidProductionEnvironment = () => {
   process.env.APP_ENV = "production";
+  process.env.NEXTAUTH_URL = "https://library.example.test";
   process.env.AUTH_MODE = "oidc";
   process.env.DATABASE_URL = "postgresql://example:example@localhost/example";
   process.env.RATE_LIMIT_BACKEND = "redis";
@@ -180,6 +188,38 @@ describe("production configuration", { concurrent: false }, () => {
     expect(config.env.localCredentialsEnabled).toBe(true);
     expect(config.env.oidc.enabled).toBe(false);
     expect(config.env.allowPublicSignup).toBe(false);
+  });
+
+  it("allows verified signup only with a local credential authority and mail sender", async () => {
+    process.env.AUTH_MODE = "local";
+    process.env.ENABLE_LOCAL_CREDENTIALS = "true";
+    process.env.ENABLE_VERIFIED_STUDENT_SIGNUP = "true";
+    process.env.STUDENT_REGISTRATION_SENDER_EMAIL =
+      "library@example.test";
+    process.env.BREVO_API_KEY = "test-brevo-key";
+    delete process.env.OIDC_ISSUER;
+    delete process.env.OIDC_CLIENT_ID;
+    delete process.env.OIDC_CLIENT_SECRET;
+    delete process.env.OIDC_ALLOWED_EMAIL_DOMAINS;
+
+    const { default: config } = await import("@/lib/config");
+    expect(config.env.enableVerifiedStudentSignup).toBe(true);
+    expect(config.env.studentEmailDomains).toEqual(["mundiapolis.ma"]);
+  });
+
+  it("rejects verified signup when no delivery sender is configured", async () => {
+    process.env.AUTH_MODE = "local";
+    process.env.ENABLE_LOCAL_CREDENTIALS = "true";
+    process.env.ENABLE_VERIFIED_STUDENT_SIGNUP = "true";
+    process.env.BREVO_API_KEY = "test-brevo-key";
+    delete process.env.OIDC_ISSUER;
+    delete process.env.OIDC_CLIENT_ID;
+    delete process.env.OIDC_CLIENT_SECRET;
+    delete process.env.OIDC_ALLOWED_EMAIL_DOMAINS;
+
+    await expect(import("@/lib/config")).rejects.toThrow(
+      /STUDENT_REGISTRATION_SENDER_EMAIL is required/,
+    );
   });
 
   it("requires an explicit local-credential opt-in for local mode", async () => {

@@ -468,6 +468,17 @@ jobs:
           cache-from: type=gha,scope=digital-content
           cache-to: type=gha,mode=max,scope=digital-content
 
+      - name: Build discovery service image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: ./services
+          file: ./services/discovery-service/Dockerfile
+          pull: true
+          push: false
+          tags: mundia-discovery-service:ci
+          cache-from: type=gha,scope=discovery
+          cache-to: type=gha,mode=max,scope=discovery
+
   publish-containers:
     name: Publish ${{ matrix.name }} to GHCR
     if: >-
@@ -524,6 +535,11 @@ jobs:
             context: ./services
             dockerfile: ./services/digital-content-service/Dockerfile
             cache_scope: publish-digital-content
+          - name: discovery
+            image: mundia-discovery-service
+            context: ./services
+            dockerfile: ./services/discovery-service/Dockerfile
+            cache_scope: publish-discovery
 
     steps:
       - name: Checkout verified source

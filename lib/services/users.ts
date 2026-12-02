@@ -44,7 +44,11 @@ export interface User {
   /** Unique university identification number. */
   universityId: number;
   /** Admin-only same-origin evidence endpoint; never a public storage URL. */
-  universityCard: string;
+  universityCard: string | null;
+  /** Set for accounts whose university mailbox was confirmed. */
+  emailVerifiedAt?: Date | null;
+  /** Indicates whether the admin-only evidence route can return a card image. */
+  hasUniversityCard?: boolean;
   /** Current verification status of the account. */
   status: UserStatus | null;
   /** Assigned system role. */

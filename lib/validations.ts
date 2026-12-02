@@ -7,36 +7,26 @@ const toFormNumber = (value: unknown) =>
       ? Number.NaN
       : Number(value);
 
-/**
- * Validation schema for the student registration (sign-up) form.
- *
- * Requirements:
- * - fullName: Required, 3-255 characters.
- * - email: Required, valid email format.
- * - password: Required, minimum 8 characters.
- * - universityId: Required, numeric ID (up to 8 digits).
- * - universityCard: Optional, URL to the ID card image.
- */
-export const signUpSchema = z.object({
-  /** Student's full legal name. */
+/** Student email addresses are normalized before any database lookup. */
+export const studentRegistrationEmailSchema = z
+  .string()
+  .trim()
+  .min(1, "Email is required")
+  .max(254, "Email address is too long")
+  .email("Please enter a valid email address")
+  .transform((email) => email.toLowerCase());
+
+/** Details are collected only after the student verifies their email. */
+export const studentRegistrationDetailsSchema = z.object({
   fullName: z
     .string()
-    .min(1, "Full name is required")
+    .trim()
     .min(3, "Full name must be at least 3 characters")
     .max(255, "Full name must be less than 255 characters"),
-  /** Unique university email address. */
-  email: z
-    .string()
-    .min(1, "Email is required")
-    .max(254, "Email address is too long")
-    .email("Please enter a valid email address"),
-  /** Account password. Minimum 8 characters for security. */
   password: z
     .string()
-    .min(1, "Password is required")
     .min(12, "Password must be at least 12 characters")
     .max(128, "Password must be at most 128 characters"),
-  /** Numeric university ID. Preprocessed to handle empty string inputs. */
   universityId: z.preprocess(
     toFormNumber,
     z
@@ -53,11 +43,6 @@ export const signUpSchema = z.object({
         "University ID is too large. Maximum allowed 8-digit number",
       ),
   ),
-  /** URL or reference to the uploaded university card image. */
-  universityCard: z
-    .string()
-    .min(1, "University card is required")
-    .max(2048, "University card reference is too long"),
 });
 
 /**

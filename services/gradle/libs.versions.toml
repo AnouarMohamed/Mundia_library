@@ -6,6 +6,8 @@ protobuf-java = "4.35.1"
 protobuf-gradle-plugin = "0.10.1"
 grpc-java = "1.80.0"
 aws-sdk-kotlin = "1.8.31"
+opensearchJava = "3.10.0"
+awsSdkJava = "2.55.9"
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

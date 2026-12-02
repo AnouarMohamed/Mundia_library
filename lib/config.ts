@@ -50,9 +50,10 @@ const optionalOpaqueSetting = (maximumLength: number, label: string) =>
       `${label} must not contain only whitespace`,
     );
 
-const oidcEmailDomains = z
+const emailDomains = (label: string, defaultValue = "") =>
+  z
   .string()
-  .default("")
+  .default(defaultValue)
   .transform((value) =>
     value
       .split(",")
@@ -68,8 +69,14 @@ const oidcEmailDomains = z
             domain,
           ),
       ),
-    "OIDC allowed email domains must be comma-separated DNS names",
+    `${label} must be comma-separated DNS names`,
   );
+
+const oidcEmailDomains = emailDomains("OIDC allowed email domains");
+const studentEmailDomains = emailDomains(
+  "Student email domains",
+  "mundiapolis.ma",
+);
 
 /**
  * Application configuration schema using Zod for runtime validation.
@@ -81,6 +88,22 @@ const envSchema = z.object({
   appEnvironment: z
     .enum(["development", "test", "staging", "production"])
     .default("development"),
+
+  /** Canonical application origin used to create links sent by email. */
+  applicationUrl: z
+    .string()
+    .url()
+    .default("http://localhost:3000")
+    .refine((value) => {
+      const url = new URL(value);
+      return (
+        new Set(["http:", "https:"]).has(url.protocol) &&
+        !url.username &&
+        !url.password &&
+        !url.search &&
+        !url.hash
+      );
+    }, "NEXTAUTH_URL must use HTTP(S) and must not contain credentials, query, or fragment"),
 
   /**
    * Protected tiers must choose one authentication authority explicitly.
@@ -132,6 +155,25 @@ const envSchema = z.object({
   /** Resend configuration used as a fallback or secondary email provider. */
   resendToken: z.string().default(""),
 
+  /** Sender identity dedicated to student verification messages. */
+  studentRegistrationSenderEmail: z
+    .union([z.string().email(), z.literal("")])
+    .default(""),
+  studentRegistrationSenderName: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .refine(
+      (value) =>
+        ![...value].some((character) => {
+          const code = character.charCodeAt(0);
+          return code < 32 || code === 127;
+        }),
+      "STUDENT_REGISTRATION_SENDER_NAME must not contain control characters",
+    )
+    .default("Mundiapolis Library"),
+
   /**
    * Global toggle for background workflows (onboarding, reminders).
    * Useful for disabling automation in restricted local environments.
@@ -141,14 +183,19 @@ const envSchema = z.object({
     .default("false")
     .transform((v) => v === "true"),
 
-  /**
-   * Legacy credential signup is disabled by default. Production identity must
-   * use the institutional OIDC provider or a verified invitation flow.
-   */
+  /** Legacy unverified password signup remains forbidden in protected tiers. */
   allowPublicSignup: z
     .string()
     .default("false")
     .transform((v) => v === "true"),
+
+  /** Public student registration requires mailbox verification and admin approval. */
+  enableVerifiedStudentSignup: z
+    .string()
+    .default("false")
+    .transform((value) => value === "true"),
+  /** Exact institutional student email domains allowed to register. */
+  studentEmailDomains,
 
   /**
    * Proxy forwarding headers are ignored unless the deployment explicitly
@@ -184,6 +231,7 @@ const envSchema = z.object({
  */
 const envData = {
   appEnvironment: process.env.APP_ENV,
+  applicationUrl: process.env.NEXTAUTH_URL,
   authMode: process.env.AUTH_MODE,
   guestAccessEnabled: process.env.GUEST_ACCESS_ENABLED,
   apiEndpoint: process.env.NEXT_PUBLIC_API_ENDPOINT,
@@ -208,8 +256,14 @@ const envData = {
     senderName: process.env.BREVO_SENDER_NAME,
   },
   resendToken: process.env.RESEND_TOKEN,
+  studentRegistrationSenderEmail:
+    process.env.STUDENT_REGISTRATION_SENDER_EMAIL,
+  studentRegistrationSenderName:
+    process.env.STUDENT_REGISTRATION_SENDER_NAME,
   enableWorkflows: process.env.ENABLE_WORKFLOWS,
   allowPublicSignup: process.env.ALLOW_PUBLIC_SIGNUP,
+  enableVerifiedStudentSignup: process.env.ENABLE_VERIFIED_STUDENT_SIGNUP,
+  studentEmailDomains: process.env.STUDENT_EMAIL_DOMAINS,
   trustProxyHeaders: process.env.TRUST_PROXY_HEADERS,
   oidc: {
     issuer: process.env.OIDC_ISSUER,
@@ -343,6 +397,43 @@ if (parsedEnv.success && isServer) {
     throw new Error(
       "OIDC configuration must be unset when AUTH_MODE=local",
     );
+  }
+  if (parsedEnv.data.enableVerifiedStudentSignup) {
+    if (parsedEnv.data.studentEmailDomains.length === 0) {
+      throw new Error(
+        "STUDENT_EMAIL_DOMAINS is required when verified student signup is enabled",
+      );
+    }
+    if (
+      !parsedEnv.data.brevo.apiKey &&
+      !parsedEnv.data.resendToken
+    ) {
+      throw new Error(
+        "BREVO_API_KEY or RESEND_TOKEN is required for verified student signup",
+      );
+    }
+    if (!parsedEnv.data.studentRegistrationSenderEmail) {
+      throw new Error(
+        "STUDENT_REGISTRATION_SENDER_EMAIL is required for verified student signup",
+      );
+    }
+    if (
+      protectedIdentityTier &&
+      (selectedAuthMode !== "local" ||
+        parsedEnv.data.enableLocalCredentials !== true)
+    ) {
+      throw new Error(
+        "Verified student signup requires AUTH_MODE=local and ENABLE_LOCAL_CREDENTIALS=true",
+      );
+    }
+    if (
+      protectedIdentityTier &&
+      new URL(parsedEnv.data.applicationUrl).protocol !== "https:"
+    ) {
+      throw new Error(
+        "Verified student signup requires NEXTAUTH_URL to use HTTPS in staging and production",
+      );
+    }
   }
   if (protectedIdentityTier && parsedEnv.data.allowPublicSignup) {
     throw new Error(

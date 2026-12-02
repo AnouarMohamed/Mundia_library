@@ -23,7 +23,12 @@ const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 
 // Resend Configuration (Fallback)
 const RESEND_API_KEY = process.env.RESEND_TOKEN;
-const RESEND_SENDER_EMAIL = "Mundiapolis Library <onboarding@resend.dev>";
+const RESEND_SENDER_EMAIL =
+  process.env.RESEND_SENDER_EMAIL || "Mundiapolis Library <onboarding@resend.dev>";
+
+export type EmailSender = { email: string; name: string };
+
+const formatEmailSender = ({ email, name }: EmailSender) => `${name} <${email}>`;
 
 /**
  * Sends an email via the Brevo Transactional Email API.
@@ -40,25 +45,30 @@ async function sendEmailViaBrevo(
   to: string,
   subject: string,
   htmlContent: string,
-  textContent: string
+  textContent: string,
+  sender?: EmailSender,
 ): Promise<{ messageId: string; provider: string }> {
   if (!BREVO_API_KEY) {
     throw new Error("BREVO_API_KEY not configured");
   }
 
   // Construct the standardized Brevo API payload
+  const activeSender = sender ?? {
+    email: BREVO_SENDER_EMAIL,
+    name: BREVO_SENDER_NAME,
+  };
   const emailData = {
     sender: {
-      name: BREVO_SENDER_NAME,
-      email: BREVO_SENDER_EMAIL,
+      name: activeSender.name,
+      email: activeSender.email,
     },
     to: [{ email: to }],
     subject: subject,
     htmlContent: htmlContent,
     textContent: textContent,
     replyTo: {
-      email: BREVO_SENDER_EMAIL,
-      name: BREVO_SENDER_NAME,
+      email: activeSender.email,
+      name: activeSender.name,
     },
     headers: {
       "X-Mailer": "Mundiapolis Library Email System",
@@ -76,8 +86,7 @@ async function sendEmailViaBrevo(
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Brevo API error: ${response.status} - ${errorText}`);
+    throw new Error(`Brevo API error: ${response.status}`);
   }
 
   const result = await response.json();
@@ -102,7 +111,8 @@ async function sendEmailViaResend(
   to: string,
   subject: string,
   htmlContent: string,
-  textContent: string
+  textContent: string,
+  sender?: EmailSender,
 ): Promise<{ messageId: string; provider: string }> {
   if (!RESEND_API_KEY) {
     throw new Error("RESEND_API_KEY not configured");
@@ -111,9 +121,10 @@ async function sendEmailViaResend(
   // Lazy-load Resend SDK to avoid unnecessary overhead when Brevo is working
   const { Resend } = await import("resend");
   const resend = new Resend(RESEND_API_KEY);
+  const from = sender ? formatEmailSender(sender) : RESEND_SENDER_EMAIL;
 
   const { data, error } = await resend.emails.send({
-    from: RESEND_SENDER_EMAIL,
+    from,
     to: [to],
     subject: subject,
     html: htmlContent,
@@ -154,17 +165,18 @@ export async function sendEmailWithFallback(
   to: string,
   subject: string,
   htmlContent: string,
-  textContent: string
+  textContent: string,
+  sender?: EmailSender,
 ): Promise<{ success: boolean; messageId?: string; provider?: string; error?: string }> {
   // Define the chain of providers to attempt
   const providers = [
     {
       name: "Brevo",
-      send: () => sendEmailViaBrevo(to, subject, htmlContent, textContent),
+      send: () => sendEmailViaBrevo(to, subject, htmlContent, textContent, sender),
     },
     {
       name: "Resend",
-      send: () => sendEmailViaResend(to, subject, htmlContent, textContent),
+      send: () => sendEmailViaResend(to, subject, htmlContent, textContent, sender),
     },
   ];
 
@@ -173,16 +185,15 @@ export async function sendEmailWithFallback(
   // Iterate through providers until one succeeds or all fail
   for (const provider of providers) {
     try {
-      console.log(` Attempting to send email via ${provider.name}...`);
       const result = await provider.send();
-      console.log(` Email sent successfully via ${provider.name} to ${to}`);
+      console.log(`Email sent successfully via ${provider.name}`);
       return {
         success: true,
         provider: result.provider,
         messageId: result.messageId,
       };
     } catch (error) {
-      console.warn(` ${provider.name} failed:`, error instanceof Error ? error.message : "Unknown error");
+      console.warn(`${provider.name} email delivery failed`);
       lastError = error instanceof Error ? error : new Error("Unknown error");
       // Fall through to the next provider in the loop
     }

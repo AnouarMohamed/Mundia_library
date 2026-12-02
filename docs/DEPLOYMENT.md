@@ -59,6 +59,22 @@ ALLOW_PUBLIC_SIGNUP=false
 ALLOW_TEST_FIXTURES=false
 ```
 
+Self-service student registration is a separate, opt-in local-auth flow. To
+enable it for a protected deployment, use the Mundiapolis domain allowlist and
+configure a verified mail sender and provider before setting the flag:
+
+```bash
+ENABLE_VERIFIED_STUDENT_SIGNUP=true
+STUDENT_EMAIL_DOMAINS=mundiapolis.ma
+STUDENT_REGISTRATION_SENDER_EMAIL=library@example.ma
+BREVO_API_KEY= # or configure RESEND_TOKEN
+```
+
+Email verification only confirms control of the mailbox. Students still
+provide their University ID, and administrators must approve each pending
+account. Student cards are not collected by this flow. Leave the feature off
+until transactional email delivery and the exact student domain are verified.
+
 Do not configure any `OIDC_*` value in local mode. Rotate every standing
 password before exposure to public traffic and migrate to `AUTH_MODE=oidc`
 when the institutional client is approved.

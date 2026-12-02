@@ -174,7 +174,7 @@ data class LegacyMembershipImportItemRequest(
     val hasUnpaidOverdueFines: Boolean,
     val createdAt: Instant,
     val updatedAt: Instant,
-    val evidenceReferenceSha256: String,
+    val evidenceReferenceSha256: String? = null,
     val contentSha256: String,
 )
 

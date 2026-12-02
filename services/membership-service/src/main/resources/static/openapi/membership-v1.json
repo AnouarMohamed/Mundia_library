@@ -663,7 +663,6 @@
           "hasUnpaidOverdueFines",
           "createdAt",
           "updatedAt",
-          "evidenceReferenceSha256",
           "contentSha256"
         ],
         "properties": {
@@ -678,7 +677,7 @@
           "hasUnpaidOverdueFines": { "type": "boolean" },
           "createdAt": { "type": "string", "format": "date-time" },
           "updatedAt": { "type": "string", "format": "date-time" },
-          "evidenceReferenceSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "evidenceReferenceSha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
           "contentSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
         }
       },
@@ -699,7 +698,7 @@
           "sourceRevision": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
           "manifestSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
           "memberCount": { "type": "integer", "minimum": 1, "maximum": 100 },
-          "quarantinedEvidenceCount": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "quarantinedEvidenceCount": { "type": "integer", "minimum": 0, "maximum": 100 },
           "completedAt": { "type": "string", "format": "date-time" },
           "replayed": { "type": "boolean" }
         }

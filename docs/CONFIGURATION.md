@@ -74,15 +74,30 @@ Production should set all local required variables plus the service integrations
 | `OIDC_CLIENT_SECRET`                | `AUTH_MODE=oidc`                             | BFF client secret, sourced from the secret manager.   |
 | `OIDC_ALLOWED_EMAIL_DOMAINS`        | `AUTH_MODE=oidc`                             | Exact comma-separated institutional email domains.    |
 | `ENABLE_LOCAL_CREDENTIALS`          | `AUTH_MODE=local`                            | Must be explicitly `true`; never enables signup.      |
+| `ENABLE_VERIFIED_STUDENT_SIGNUP`    | Public Mundiapolis registration              | Separate opt-in for email-verified student requests.   |
+| `STUDENT_EMAIL_DOMAINS`             | Verified signup enabled                      | Exact comma-separated domains; defaults to `mundiapolis.ma`. |
+| `STUDENT_REGISTRATION_SENDER_EMAIL` | Verified signup enabled                      | Verified sender address for signup messages.           |
+| `BREVO_API_KEY` or `RESEND_TOKEN`   | Verified signup enabled                      | Transactional email delivery provider.                 |
 
 Protected tiers admit exactly one authentication authority. `AUTH_MODE=oidc`
 requires the complete institutional OIDC configuration and rejects local
 credentials. `AUTH_MODE=local` requires an explicit
 `ENABLE_LOCAL_CREDENTIALS=true`, rejects OIDC configuration, and remains
-invitation-only because public signup is forbidden in protected tiers. Local
-mode is a transitional deployment option; privileged accounts still require
-distributed account/IP throttling, strong rotated passwords, and explicit
-administrative capability grants.
+invitation-only unless the separately configured verified student signup is
+enabled. Local mode is a transitional deployment option; privileged accounts
+still require distributed account/IP throttling, strong rotated passwords,
+and explicit administrative capability grants.
+
+Verified student signup is disabled by default. It accepts exact allowlisted
+email domains, verifies mailbox access, then asks for a name, University ID,
+and password. It does not require a student card. New accounts enter the
+existing `PENDING` approval queue and cannot use member operations until an
+administrator approves them. Mailbox verification proves control of that
+address; it does not prove enrollment or identity, so staff approval remains
+the identity review step. Protected deployments require `AUTH_MODE=local`,
+`ENABLE_LOCAL_CREDENTIALS=true`, HTTPS `NEXTAUTH_URL`, a verified sender, and
+Brevo or Resend credentials. Keep `ENABLE_VERIFIED_STUDENT_SIGNUP=false` until
+those conditions and the domain allowlist have been checked.
 
 Production rate limiting is always distributed. `RATE_LIMIT_BACKEND=redis`
 uses Upstash for rate limits and cache. `RATE_LIMIT_BACKEND=postgres` stores

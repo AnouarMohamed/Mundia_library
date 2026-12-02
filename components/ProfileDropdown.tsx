@@ -46,7 +46,7 @@ interface ProfileDropdownProps {
   /**
    * URL or path to the user's university ID card image
    */
-  universityCard?: string;
+  universityCard?: string | null;
   /**
    * True if the user has administrative privileges
    */

@@ -173,6 +173,8 @@ export async function GET(request: NextRequest) {
         lastActivityDate: users.lastActivityDate,
         lastLogin: users.lastLogin,
         createdAt: users.createdAt,
+        emailVerifiedAt: users.emailVerifiedAt,
+        hasUniversityCard: sql<boolean>`${users.universityCard} is not null and ${users.universityCard} <> ''`,
         // CRITICAL: sensitive fields like passwords are NEVER returned.
       })
       .from(users)
@@ -194,7 +196,9 @@ export async function GET(request: NextRequest) {
       success: true,
       users: allUsers.map((user) => ({
         ...user,
-        universityCard: `/api/admin/users/${user.id}/identity-card`,
+        universityCard: user.hasUniversityCard
+          ? `/api/admin/users/${user.id}/identity-card`
+          : null,
       })),
       total: totalUsers,
       page,

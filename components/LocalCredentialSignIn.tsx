@@ -15,7 +15,6 @@ const LocalCredentialSignIn = ({
   successRedirect?: string;
 }) => (
   <AuthForm
-    type="SIGN_IN"
     schema={signInSchema}
     defaultValues={{
       email: "",

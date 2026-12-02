@@ -74,14 +74,6 @@ export const showToast = {
         description: "You have successfully signed in to Mundiapolis Library.",
       });
     },
-    /** Shown after successful account creation. */
-    signUpSuccess: () => {
-      toast({
-        title: " Account Created!",
-        description:
-          "Welcome to Mundiapolis Library! Your account has been created successfully.",
-      });
-    },
     /** Shown after successful logout. */
     logoutSuccess: () => {
       toast({

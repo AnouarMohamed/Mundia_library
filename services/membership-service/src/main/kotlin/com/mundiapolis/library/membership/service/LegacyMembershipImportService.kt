@@ -32,7 +32,10 @@ class LegacyMembershipImportService(
         requireUnique(command.items.map { it.memberId }, "member IDs")
         requireUnique(command.items.map { it.email.lowercase() }, "emails")
         requireUnique(command.items.map { it.universityId }, "university IDs")
-        requireUnique(command.items.map { it.evidenceReferenceSha256.lowercase() }, "evidence references")
+        requireUnique(
+            command.items.mapNotNull { it.evidenceReferenceSha256?.lowercase() },
+            "evidence references",
+        )
         val normalized = command.copy(items = command.items.map(::normalize))
         val manifest = sha256(canonicalManifest(normalized))
         return repository.importBatch(normalized, manifest, clock.instant().truncatedTo(ChronoUnit.MICROS))
@@ -46,7 +49,7 @@ class LegacyMembershipImportService(
             fullName = item.fullName.safeText("fullName", 200),
             createdAt = item.createdAt.truncatedTo(ChronoUnit.MICROS),
             updatedAt = item.updatedAt.truncatedTo(ChronoUnit.MICROS),
-            evidenceReferenceSha256 = item.evidenceReferenceSha256.lowercase(),
+            evidenceReferenceSha256 = item.evidenceReferenceSha256?.lowercase(),
             contentSha256 = item.contentSha256.lowercase(),
         )
         if (
@@ -55,7 +58,8 @@ class LegacyMembershipImportService(
             normalized.universityId <= 0 || normalized.maxActiveLoans !in 0..100 ||
             normalized.currentActiveLoans !in 0..normalized.maxActiveLoans ||
             normalized.updatedAt < normalized.createdAt ||
-            !SHA256.matches(normalized.evidenceReferenceSha256) || !SHA256.matches(normalized.contentSha256)
+            normalized.evidenceReferenceSha256?.let { !SHA256.matches(it) } == true ||
+            !SHA256.matches(normalized.contentSha256)
         ) throw InvalidMembershipCommandException("Legacy membership metadata is invalid")
         if (sha256(canonicalItem(normalized, includeContentHash = false)) != normalized.contentSha256) {
             throw InvalidMembershipCommandException("contentSha256 does not match the canonical member")
@@ -83,7 +87,7 @@ class LegacyMembershipImportService(
         field(item.hasUnpaidOverdueFines.toString())
         field(item.createdAt.toEpochMilli().toString())
         field(item.updatedAt.toEpochMilli().toString())
-        field(item.evidenceReferenceSha256)
+        field(item.evidenceReferenceSha256 ?: "")
         if (includeContentHash) field(item.contentSha256)
     }
 

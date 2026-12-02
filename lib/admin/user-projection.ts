@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { users } from "@/database/schema";
 
 /**
@@ -14,4 +15,6 @@ export const adminUserColumns = {
   lastActivityDate: users.lastActivityDate,
   lastLogin: users.lastLogin,
   createdAt: users.createdAt,
+  emailVerifiedAt: users.emailVerifiedAt,
+  hasUniversityCard: sql<boolean>`${users.universityCard} is not null and ${users.universityCard} <> ''`,
 };

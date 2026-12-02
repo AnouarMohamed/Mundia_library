@@ -1,15 +1,14 @@
 /**
  * AuthForm Component
  *
- * A generic, highly reusable authentication form component built with React Hook Form and Zod.
- * It handles both Sign In and Sign Up flows by dynamically rendering fields based on the
- * provided Zod schema and default values.
+ * A reusable credential sign-in form built with React Hook Form and Zod.
+ * It renders the configured credential sign-in fields and leaves student
+ * registration to the email-verification flow.
  *
  * Features:
  * - Type-safe form handling using Generics.
  * - Integrated validation via @hookform/resolvers/zod.
  * - Dynamic field rendering based on schema keys.
- * - Specialized handling for file uploads (university card).
  * - Automatic toast notifications for success/error states.
  * - Tailwind-based styling for consistent UI.
  *
@@ -41,14 +40,9 @@ import {
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { FIELD_NAMES, FIELD_TYPES, FIELD_PLACEHOLDERS } from "@/constants";
-import dynamic from "next/dynamic";
 import { showToast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-
-const FileUpload = dynamic(() => import("@/components/FileUpload"), {
-  loading: () => <output className="text-sm text-[var(--mundia-muted)]">Loading upload control…</output>,
-});
 
 /**
  * Props for the AuthForm component.
@@ -68,20 +62,19 @@ interface Props<T extends FieldValues, TOutput extends FieldValues> {
   ) => Promise<
     { success: true } | { success: false; error?: string; fieldError?: string }
   >;
-  /** Determines the UI text and redirect logic (Sign In vs Sign Up). */
-  type: "SIGN_IN" | "SIGN_UP";
   /** Allows a composed sign-in page to provide a single shared heading. */
   showHeader?: boolean;
   /** Controls the legacy sign-in/sign-up cross-link. */
   showAlternateLink?: boolean;
   /** Optional submit copy for local compatibility authentication. */
   submitLabel?: string;
-  /** Fixed local path to open after successful sign-in. */
+  /** Fixed local path to open after a successful action. */
   successRedirect?: string;
+  /** Context-specific copy below the auth heading. */
+  headerDescription?: string;
 }
 
 const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
-  type,
   schema,
   defaultValues,
   onSubmit,
@@ -89,9 +82,9 @@ const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
   showAlternateLink = true,
   submitLabel,
   successRedirect,
+  headerDescription,
 }: Props<T, TOutput>) => {
   const router = useRouter();
-  const isSignIn = type === "SIGN_IN";
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => setIsHydrated(true), []);
@@ -112,9 +105,8 @@ const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
     const result = await onSubmit(data);
 
     if (result.success) {
-      if (isSignIn) showToast.auth.signInSuccess();
-      else showToast.auth.signUpSuccess();
-      router.push(isSignIn ? successRedirect ?? "/" : "/sign-in");
+      showToast.auth.signInSuccess();
+      router.push(successRedirect ?? "/");
     } else {
       // Map server-side validation errors back to the form if applicable
       if (result.error && result.fieldError) {
@@ -139,12 +131,10 @@ const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
       {showHeader && (
         <div>
           <h1 className="text-2xl font-semibold text-[var(--mundia-ink)]">
-            {isSignIn ? "Sign in" : "Create account"}
+            Sign in
           </h1>
           <p className="mt-1 text-sm text-[var(--mundia-muted)]">
-            {isSignIn
-              ? "Access your library account"
-              : "Register for a library account"}
+            {headerDescription ?? "Access your library account"}
           </p>
         </div>
       )}
@@ -168,53 +158,36 @@ const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
                     {FIELD_NAMES[field.name as keyof typeof FIELD_NAMES]}
                   </FormLabel>
                   <FormControl>
-                    {/* Specialized handler for ID card upload */}
-                    {field.name === "universityCard" ? (
-                      <FileUpload
-                        type="image"
-                        accept="image/*"
-                        placeholder={
-                          FIELD_PLACEHOLDERS[
-                            field.name as keyof typeof FIELD_PLACEHOLDERS
-                          ] || "Upload your ID"
+                    <Input
+                      required
+                      type={
+                        FIELD_TYPES[field.name as keyof typeof FIELD_TYPES]
+                      }
+                      placeholder={
+                        FIELD_PLACEHOLDERS[
+                          field.name as keyof typeof FIELD_PLACEHOLDERS
+                        ] || ""
+                      }
+                      {...field}
+                      value={
+                        field.value === undefined ||
+                        field.value === null ||
+                        field.value === 0
+                          ? ""
+                          : field.value
+                      }
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (field.name === "universityId") {
+                          field.onChange(
+                            value === "" ? undefined : Number(value),
+                          );
+                        } else {
+                          field.onChange(value);
                         }
-                        folder="ids"
-                        variant="dark"
-                        onFileChange={field.onChange}
-                      />
-                    ) : (
-                      <Input
-                        required
-                        type={
-                          FIELD_TYPES[field.name as keyof typeof FIELD_TYPES]
-                        }
-                        placeholder={
-                          FIELD_PLACEHOLDERS[
-                            field.name as keyof typeof FIELD_PLACEHOLDERS
-                          ] || ""
-                        }
-                        {...field}
-                        value={
-                          field.value === undefined ||
-                          field.value === null ||
-                          field.value === 0
-                            ? ""
-                            : field.value
-                        }
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          // Coerce University ID to number as expected by schema
-                          if (field.name === "universityId") {
-                            field.onChange(
-                              value === "" ? undefined : Number(value),
-                            );
-                          } else {
-                            field.onChange(value);
-                          }
-                        }}
-                        className="form-input"
-                      />
-                    )}
+                      }}
+                      className="form-input"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -229,10 +202,8 @@ const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
             disabled={!isHydrated || isSubmitting}
           >
             {isSubmitting
-              ? isSignIn
-                ? "Signing in..."
-                : "Signing up..."
-              : (submitLabel ?? (isSignIn ? "Sign In" : "Create Account"))}
+              ? "Signing in..."
+              : (submitLabel ?? "Sign In")}
             {!isSubmitting && <ArrowRight className="size-4" />}
           </Button>
         </form>
@@ -241,12 +212,12 @@ const AuthForm = <T extends FieldValues, TOutput extends FieldValues>({
       {/* Footer / Redirection Section */}
       {showAlternateLink && (
         <p className="text-center text-sm text-[var(--mundia-muted)]">
-          {isSignIn ? "New student? " : "Already have an account? "}
+          New student?{" "}
           <Link
-            href={isSignIn ? "/sign-up" : "/sign-in"}
+            href="/sign-up"
             className="font-semibold text-[var(--mundia-navy)] hover:underline"
           >
-            {isSignIn ? "Create an account" : "Sign in"}
+            Request an account
           </Link>
         </p>
       )}

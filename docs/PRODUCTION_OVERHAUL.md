@@ -36,8 +36,8 @@ The detailed decisions are in
 [ADR 0001](./adr/0001-backend-platform-stack.md) and
 [ADR 0002](./adr/0002-service-boundaries-and-data-ownership.md), with the
 final web tier superseded by
-[ADR 0003](./adr/0003-static-spa-and-kotlin-bff.md). The accepted but
-unimplemented Discovery boundary is specified by
+[ADR 0003](./adr/0003-static-spa-and-kotlin-bff.md). The Discovery boundary and
+its current secure API skeleton are specified by
 [ADR 0004](./adr/0004-search-and-discovery-service.md) and its
 [delegated implementation handoff](./SEARCH_DISCOVERY_SERVICE.md).
 
@@ -500,10 +500,14 @@ and the hosted-asset SPA download path remain pending; verified external-
 resource downloads already use the BFF authorization path without proxying
 third-party bytes.
 
-Discovery checkpoint (2026-10-10): the service boundary and complete delegated
-implementation contract are accepted, but no `discovery-service` module,
-OpenSearch domain, consumer, index, BFF route, or production deployment exists.
-The documentation reserves the boundary; it is not implementation evidence.
+Discovery checkpoint (2026-12-02): the `discovery-service` module now provides
+the secured Spring API shell, bounded request validation, explicit OpenSearch
+authentication configuration, readiness checks, OpenAPI contract, and CI/image
+registration. Search deliberately returns `503` until durable projections and
+the read alias exist. There is still no source consumer, projection/rebuild
+pipeline, usable search implementation, BFF route, OpenSearch domain, or
+production deployment. This checkpoint is service scaffolding, not a live
+discovery feature.
 
 While the full Kotlin Digital Content boundary is being completed, the Vercel
 application provides a deliberately narrow learning-resource catalog. It stores

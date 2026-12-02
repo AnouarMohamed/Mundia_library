@@ -35,6 +35,7 @@ class JooqLegacyMembershipImportRepository(private val dsl: DSLContext) {
         }
 
         command.items.sortedBy { it.memberId }.forEach { item -> importMember(tx, item, completedAt) }
+        val quarantinedEvidenceCount = command.items.count { it.evidenceReferenceSha256 != null }
         val timestamp = completedAt.utc()
         tx.insertInto(IMPORT_TABLE)
             .columns(
@@ -43,7 +44,7 @@ class JooqLegacyMembershipImportRepository(private val dsl: DSLContext) {
             )
             .values(
                 command.importId, command.sourceRevision, manifestSha256, command.actorFingerprint,
-                command.items.size, command.items.size, timestamp,
+                command.items.size, quarantinedEvidenceCount, timestamp,
             )
             .execute()
         LegacyMembershipImportResult(
@@ -51,7 +52,7 @@ class JooqLegacyMembershipImportRepository(private val dsl: DSLContext) {
             command.sourceRevision,
             manifestSha256,
             command.items.size,
-            command.items.size,
+            quarantinedEvidenceCount,
             completedAt,
             replayed = false,
         )
@@ -90,20 +91,27 @@ class JooqLegacyMembershipImportRepository(private val dsl: DSLContext) {
             throw MembershipCommandConflictException("Member identity conflicts with imported metadata")
         }
 
+        val referenceSha256 = item.evidenceReferenceSha256
         val quarantine = tx.select(QUARANTINE_MEMBER_ID, REFERENCE_SHA256, QUARANTINE_REASON)
             .from(QUARANTINE_TABLE).where(QUARANTINE_MEMBER_ID.eq(item.memberId)).forUpdate().fetchOne()
+        if (referenceSha256 == null) {
+            if (quarantine != null) {
+                throw MembershipCommandConflictException("Imported member has unexpected quarantined evidence")
+            }
+            return
+        }
         if (quarantine == null) {
-            if (tx.fetchExists(QUARANTINE_TABLE, REFERENCE_SHA256.eq(item.evidenceReferenceSha256))) {
+            if (tx.fetchExists(QUARANTINE_TABLE, REFERENCE_SHA256.eq(referenceSha256))) {
                 throw MembershipCommandConflictException("Evidence reference is already bound to another member")
             }
             tx.insertInto(QUARANTINE_TABLE)
                 .columns(QUARANTINE_MEMBER_ID, REFERENCE_SHA256, QUARANTINE_REASON, QUARANTINED_AT)
                 .values(
-                    item.memberId, item.evidenceReferenceSha256, QUARANTINE_REASON_VALUE, completedAt.utc(),
+                    item.memberId, referenceSha256, QUARANTINE_REASON_VALUE, completedAt.utc(),
                 )
                 .execute()
         } else if (
-            quarantine.get(REFERENCE_SHA256)?.trim() != item.evidenceReferenceSha256 ||
+            quarantine.get(REFERENCE_SHA256)?.trim() != referenceSha256 ||
             quarantine.get(QUARANTINE_REASON) != QUARANTINE_REASON_VALUE
         ) throw MembershipCommandConflictException("Quarantined evidence conflicts with imported metadata")
     }

@@ -93,6 +93,6 @@ and the production build with mobile bundle budgets. The migrations were
 reviewed but not applied to any database. Browser E2E and service-backed Kotlin
 tests were not rerun for this feature pass.
 
-The accepted Kotlin Search & Discovery service is also not implemented or
-routed to the replacement SPA by this change; unified search here is the live
-Next guest catalogue.
+The Kotlin Search & Discovery service currently has only a secure API skeleton;
+durable ingestion and usable search are not implemented, and it is not routed
+to the replacement SPA. The live guest search remains the Next catalogue.

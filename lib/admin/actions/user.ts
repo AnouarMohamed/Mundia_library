@@ -289,7 +289,9 @@ export const getAllUsers = async () => {
       data: allUsers.map((user) => ({
         ...user,
         // The evidence itself is fetched through an audited, admin-only route.
-        universityCard: `/api/admin/users/${user.id}/identity-card`,
+        universityCard: user.hasUniversityCard
+          ? `/api/admin/users/${user.id}/identity-card`
+          : null,
       })),
     };
   } catch (error) {

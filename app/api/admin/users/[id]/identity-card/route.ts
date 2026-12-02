@@ -170,6 +170,12 @@ export async function GET(
     if (!record) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
+    if (!record.universityCard) {
+      return NextResponse.json(
+        { error: "No university card was provided" },
+        { status: 404 },
+      );
+    }
 
     const legacyData = decodeLegacyDataUrl(record.universityCard);
     if (legacyData) {

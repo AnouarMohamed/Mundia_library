@@ -77,6 +77,11 @@ jobs:
             dockerfile: ./services/digital-content-service/Dockerfile
             image: mundia-digital-content-service:security-scan
             build_args: ""
+          - name: discovery
+            context: ./services
+            dockerfile: ./services/discovery-service/Dockerfile
+            image: mundia-discovery-service:security-scan
+            build_args: ""
           - name: web-bff
             context: ./services
             dockerfile: ./services/web-bff/Dockerfile

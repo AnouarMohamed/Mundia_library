@@ -101,7 +101,7 @@ export const users = pgTable("users", {
   /** Hashed password. */
   password: text("password").notNull(),
   /** URL or reference to the user's university ID card image. */
-  universityCard: text("university_card").notNull(),
+  universityCard: text("university_card"),
   /** Current account approval status. */
   status: userStatusEnum("status").notNull().default("PENDING"),
   /** Assigned role determining access levels. */
@@ -112,12 +112,80 @@ export const users = pgTable("users", {
   ),
   /** Timestamp of the last successful login. */
   lastLogin: timestamp("last_login", { mode: "date", withTimezone: true }),
+  /** Mailbox verification time for accounts created through self-service signup. */
+  emailVerifiedAt: timestamp("email_verified_at", {
+    mode: "date",
+    withTimezone: true,
+  }),
   /** Timestamp when the user record was created. */
   createdAt: timestamp("created_at", {
     mode: "date",
     withTimezone: true,
   }).defaultNow(),
 });
+
+/** Short-lived, privacy-minimized email and signup session challenges. */
+export const studentRegistrationVerifications = pgTable(
+  "student_registration_verifications",
+  {
+    id: uuid("id").notNull().primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    /** SHA-256 digest only; the raw bearer token is never persisted. */
+    tokenHash: varchar("token_hash", { length: 64 }),
+    /** Verified-browser session, also stored only as a digest. */
+    sessionHash: varchar("session_hash", { length: 64 }),
+    verifiedAt: timestamp("verified_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    expiresAt: timestamp("expires_at", {
+      mode: "date",
+      withTimezone: true,
+    }).notNull(),
+    lastSentAt: timestamp("last_sent_at", {
+      mode: "date",
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp("created_at", {
+      mode: "date",
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  (registration) => [
+    uniqueIndex("student_registration_verifications_email_unique").on(
+      registration.email,
+    ),
+    uniqueIndex("student_registration_verifications_token_hash_unique")
+      .on(registration.tokenHash)
+      .where(sql`${registration.tokenHash} is not null`),
+    uniqueIndex("student_registration_verifications_session_hash_unique")
+      .on(registration.sessionHash)
+      .where(sql`${registration.sessionHash} is not null`),
+    index("student_registration_verifications_expires_at_idx").on(
+      registration.expiresAt,
+    ),
+    check(
+      "student_registration_verifications_token_hash_valid",
+      sql`${registration.tokenHash} is null or ${registration.tokenHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check(
+      "student_registration_verifications_session_hash_valid",
+      sql`${registration.sessionHash} is null or ${registration.sessionHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check(
+      "student_registration_verifications_state_valid",
+      sql`(${registration.tokenHash} is not null and ${registration.sessionHash} is null and ${registration.verifiedAt} is null) or (${registration.tokenHash} is null and ${registration.sessionHash} is not null and ${registration.verifiedAt} is not null)`,
+    ),
+    check(
+      "student_registration_verifications_expiry_valid",
+      sql`${registration.expiresAt} > ${registration.createdAt}`,
+    ),
+  ],
+);
 
 /**
  * Pre-provisioned institutional identities.

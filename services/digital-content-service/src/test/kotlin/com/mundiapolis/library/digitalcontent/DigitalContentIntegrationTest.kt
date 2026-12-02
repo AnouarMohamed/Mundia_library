@@ -585,7 +585,7 @@ class DigitalContentIntegrationTest {
         val PROMOTION_ADVERSE_SCAN_EVENT_ID: UUID = UUID.fromString("14000000-0000-0000-0000-000000000004")
         val PROMOTION_EDITION_ID: UUID = UUID.fromString("11000000-0000-0000-0000-000000000005")
         val EXTERNAL_RESOURCE_ID: UUID = UUID.fromString("15000000-0000-0000-0000-000000000001")
-        val NOW: OffsetDateTime = OffsetDateTime.of(2026, 10, 4, 12, 0, 0, 0, ZoneOffset.UTC)
+        val NOW: OffsetDateTime = OffsetDateTime.now(ZoneOffset.UTC)
         const val DIGEST = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         val INGESTION_BODY = """
             {

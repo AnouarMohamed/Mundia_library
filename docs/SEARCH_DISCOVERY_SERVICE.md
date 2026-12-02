@@ -1,11 +1,12 @@
 # Search and Discovery service implementation handoff
 
-Status: **accepted boundary; implementation delegated; no service code or
-deployment exists**
+Status: **phase 1 API/security skeleton exists; durable ingestion, usable search,
+and deployment do not exist**
 
-This is the authoritative build contract for the future Kotlin Search and
-Discovery service. It reserves architectural space without claiming that the
-service, OpenSearch domain, or AWS deployment exists or is funded.
+This is the authoritative build contract for completing the Kotlin Search and
+Discovery service. Its phase 1 API/security skeleton exists, but search is
+deliberately unavailable until durable projections and cutover gates are
+implemented. No OpenSearch domain or AWS deployment exists or is funded.
 
 ## Required outcome
 
@@ -64,10 +65,10 @@ services/discovery-service/
     └── test/kotlin/...
 ```
 
-Use Kotlin 2.3, Spring Boot 4.1, JDK 25, Spring MVC with virtual threads,
-Flyway, jOOQ, Micrometer/OpenTelemetry, PostgreSQL, Kafka, and the official
-OpenSearch Java client. Reuse the repository's locked Gradle/plugin versions.
-Do not introduce Node.js or TypeScript into this service.
+Use JDK 25, Spring MVC with virtual threads, Flyway, jOOQ,
+Micrometer/OpenTelemetry, PostgreSQL, Kafka, and the official OpenSearch Java
+client. Reuse the repository's currently locked Kotlin, Spring Boot, Gradle,
+and plugin versions. Do not introduce Node.js or TypeScript into this service.
 
 Add the module to `services/settings.gradle.kts`, dependency locking,
 `make services-ci`, Docker builds, GHCR publication, repository/container

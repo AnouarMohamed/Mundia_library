@@ -1,17 +1,19 @@
 # Mundiapolis backend services
 
-This Gradle multi-project build contains six Kotlin/Spring applications: the
+This Gradle multi-project build contains seven Kotlin/Spring applications: the
 browser-facing Web BFF plus Membership, Catalog, Circulation, Digital Content,
-and Notification domain services. The existing Next.js application remains the
-production entry point until each route passes its migration and cutover gates.
+Notification, and the Search and Discovery service skeleton. The existing
+Next.js application remains the production entry point until each route passes
+its migration and cutover gates.
 
-Search and Discovery is an accepted next service boundary, but it is not one of
-these six applications and no implementation has started. Its reserved module,
-contracts, data ownership, security model, delivery milestones, and definition
-of done are specified in
+Search and Discovery currently has a security, bounded-query, API-contract, and
+readiness skeleton. It does not ingest events or serve search results: requests
+return `503` and readiness stays down until later projection and index milestones
+pass. It has no source database access or production deployment. Its data
+ownership, recovery, and cutover requirements are specified in
 [the Search and Discovery implementation handoff](../docs/SEARCH_DISCOVERY_SERVICE.md).
-The future implementer must follow that handoff rather than reading another
-service's database or extending an existing service with search ownership.
+Continue to follow that handoff rather than reading another service's database
+or extending an existing service with search ownership.
 
 ## Requirements
 
@@ -25,7 +27,7 @@ cd services
 ./gradlew clean check
 ```
 
-All five domain services generate jOOQ sources from their Flyway migrations before
+The existing data-owning services generate jOOQ sources from their Flyway migrations before
 compilation. Integration tests start isolated
 PostgreSQL containers and verify that Flyway, the persistence adapters, HTTP
 authorization, and published contracts work together.
@@ -574,5 +576,6 @@ docker build -f membership-service/Dockerfile -t mundia/membership-service:dev .
 docker build -f catalog-service/Dockerfile -t mundia/catalog-service:dev .
 docker build -f notification-service/Dockerfile -t mundia/notification-service:dev .
 docker build -f digital-content-service/Dockerfile -t mundia/digital-content-service:dev .
+docker build -f discovery-service/Dockerfile -t mundia/discovery-service:dev .
 docker build -f web-bff/Dockerfile -t mundia/web-bff:dev .
 ```

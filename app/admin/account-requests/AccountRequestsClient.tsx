@@ -456,6 +456,19 @@ const AccountRequestCard = ({
           </span>
         </div>
 
+        <div className="flex flex-wrap items-center gap-1.5 text-xs sm:space-x-2 sm:text-sm">
+          <Mail
+            className="size-3 shrink-0 text-[var(--mundia-success)] sm:size-4"
+            aria-hidden="true"
+          />
+          <span className="text-slate-600">University email:</span>
+          <span className="break-words font-medium text-slate-900">
+            {user.emailVerifiedAt
+              ? `Verified ${new Date(user.emailVerifiedAt).toLocaleDateString()}`
+              : "Verification not recorded for this existing request"}
+          </span>
+        </div>
+
         {/* Join Date */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs sm:space-x-2 sm:text-sm">
           <Calendar
@@ -478,7 +491,7 @@ const AccountRequestCard = ({
               aria-hidden="true"
             />
             <span className="break-words text-xs font-medium text-slate-700 sm:text-sm">
-              University Card
+              Additional evidence (optional)
             </span>
           </div>
           {user.universityCard ? (
@@ -524,7 +537,7 @@ const AccountRequestCard = ({
               <div className="text-center">
                 <Shield className="mx-auto mb-1.5 size-6 text-slate-500 sm:mb-2 sm:size-8" />
                 <p className="text-xs text-slate-500 sm:text-sm">
-                  No card uploaded
+                  No card provided. A card is not required for self-service registration.
                 </p>
               </div>
             </div>
