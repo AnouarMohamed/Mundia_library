@@ -8,8 +8,8 @@ const items = [
   { href: "/library", label: "Library", icon: LibraryBig },
   { href: "/all-books", label: "Catalog", icon: BookOpen },
   { href: "/resources", label: "Learning", icon: GraduationCap },
-  { href: "/my-library", label: "Saved", icon: Bookmark },
-  { href: "/my-profile", label: "My account", icon: UserRound },
+  { href: "/my-library", label: "My library", icon: Bookmark },
+  { href: "/my-profile", label: "Account", icon: UserRound },
 ];
 
 const MobileBottomNav = () => {
@@ -17,7 +17,7 @@ const MobileBottomNav = () => {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--mundia-line)] bg-[var(--surface-card-strong)] pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--mundia-line)] bg-[var(--surface-card-strong)] pb-[env(safe-area-inset-bottom)] lg:hidden"
       aria-label="Primary navigation"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">

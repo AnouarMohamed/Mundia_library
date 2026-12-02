@@ -10,6 +10,9 @@ export default defineConfig({
     timeout: 10_000,
   },
   retries: process.env.CI ? 1 : 0,
+  // Next's development server compiles routes on demand. Serial browser runs
+  // keep the shared server responsive on smaller CI runners.
+  workers: process.env.CI ? 1 : undefined,
   use: {
     baseURL,
     trace: "on-first-retry",

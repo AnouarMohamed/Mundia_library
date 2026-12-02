@@ -109,7 +109,7 @@ const Page = async ({
           <Link href="/guest" prefetch={false} className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[var(--mundia-navy)] px-4 py-3 text-sm font-semibold text-[var(--mundia-navy)] hover:bg-[var(--mundia-panel)]">
             Continue as guest <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
-          <p className="mt-2 text-center text-xs leading-5 text-[var(--mundia-muted)]">Explore books and verified open resources. Borrowing, reservations, reviews, and saved titles require member sign-in. Library-hosted files need separate rights and safety approval before public delivery.</p>
+          <p className="mt-2 text-center text-xs leading-5 text-[var(--mundia-muted)]">Browse books, course lists, and verified open learning. Sign in to borrow, save, or request titles.</p>
         </div>
       )}
     </div>

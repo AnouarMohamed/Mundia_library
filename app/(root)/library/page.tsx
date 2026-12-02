@@ -91,11 +91,6 @@ const Page = async () => {
   const featuredBook = topBooks[0];
   const recommendations =
     topBooks.slice(1, 7).length > 0 ? topBooks.slice(1, 7) : topBooks;
-  const featuredRating =
-    typeof featuredBook.rating === "number"
-      ? featuredBook.rating.toFixed(1)
-      : String(featuredBook.rating ?? "N/A");
-
   const rawUserBorrows = await withDbRetry(
     () =>
       db
@@ -157,34 +152,26 @@ const Page = async () => {
         <div className="library-hero-grid">
           <div className="library-hero-panel">
             <p className="library-subtitle">Mundiapolis Library</p>
-            <h1 className="library-hero-title">Welcome back, {firstName}</h1>
+            <h1 className="library-hero-title">Find your next read, {firstName}</h1>
             <p className="library-hero-copy">
-              Search the collection, check availability, and keep your borrowed
-              books in view before your next class.
+              Search the collection and check availability before your next class.
             </p>
 
-            <div className="library-hero-actions">
-              <Button
-                asChild
-                className="min-h-12 rounded-lg bg-[var(--mundia-navy)] px-6 text-white hover:bg-[var(--mundia-navy-strong)]"
-              >
-                <Link href="/all-books">Browse All Books</Link>
-              </Button>
-              <Link href="/my-profile" className="library-hero-link">
-                View My Profile
-              </Link>
-            </div>
+            <form action="/all-books" method="get" className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <label htmlFor="library-search" className="sr-only">Search library books</label>
+              <input
+                id="library-search"
+                name="search"
+                type="search"
+                enterKeyHint="search"
+                placeholder="Title or author"
+                className="catalog-field min-h-12 min-w-0 flex-1 px-4 text-base"
+              />
+              <button type="submit" className="catalog-action min-h-12 px-5">Search books</button>
+            </form>
 
-            <div className="mt-8 max-w-2xl border-t border-[var(--mundia-line)] pt-4 text-sm text-[var(--mundia-muted)]">
-              Today’s featured title is rated{" "}
-              <span className="font-semibold text-[var(--mundia-ink)]">
-                {featuredRating}
-              </span>{" "}
-              and has{" "}
-              <span className="font-semibold text-[var(--mundia-ink)]">
-                {featuredBook.availableCopies}
-              </span>{" "}
-              copies available.
+            <div className="library-hero-actions">
+              <Link href="/all-books" className="library-hero-link">Browse all books</Link>
             </div>
           </div>
 

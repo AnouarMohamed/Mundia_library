@@ -24,19 +24,23 @@ export default async function GuestPage({
   return (
     <div>
       <header className="max-w-2xl">
-        <h1 className="font-serif text-3xl sm:text-4xl">
-          A place to discover your next read
+        <h1 className="font-serif text-3xl text-[var(--mundia-ink)] sm:text-4xl">
+          Explore the library
         </h1>
-        <p className="mt-3 text-base leading-7 text-[var(--mundia-muted)]">
-          Browse every published library book and verified open learning resource. You can read and download open material from its official source without an account. Files stored by the library require member sign-in unless staff has separately approved them for public delivery.
+        <p className="mt-2 text-sm leading-6 text-[var(--mundia-muted)] sm:text-base">
+          Search library books and verified open learning. Read open material at its official source.
         </p>
       </header>
-      <aside className="mt-5 border border-[var(--mundia-line)] bg-[var(--mundia-panel)] px-4 py-3 text-sm leading-6 text-[var(--mundia-muted)]" aria-label="Guest access">
-        You’re browsing as a guest. For account security, borrowing, reservations, reviews, saved titles, and staff tools require member sign-in. Library-hosted files need a separate rights and safety approval before they can be public.
+      <aside className="mt-4 border border-[var(--mundia-line)] bg-[var(--mundia-panel)] px-4 py-3 text-sm leading-6 text-[var(--mundia-ink)]" aria-label="Guest access">
+        <strong className="font-semibold">Browsing as a guest.</strong> You can explore books, open learning, and course lists. <Link href="/sign-in" className="font-semibold text-[var(--mundia-navy)] underline underline-offset-2">Sign in</Link> to borrow, save, review, or request titles.
+        <details className="mt-1 text-[var(--mundia-muted)]">
+          <summary className="cursor-pointer font-medium text-[var(--mundia-navy)]">About file access</summary>
+          <p className="pt-1">Library-hosted files require separate rights and safety approval before public delivery.</p>
+        </details>
       </aside>
       <nav
         aria-label="Guest catalogue sections"
-        className="mt-6 flex flex-wrap gap-x-6 border-b border-[var(--mundia-line)] text-sm"
+        className="mt-4 flex flex-wrap gap-x-5 border-b border-[var(--mundia-line)] text-sm sm:gap-x-6"
       >
         {[
           { kind: "all" as const, label: "Everything" },
@@ -54,7 +58,7 @@ export default async function GuestPage({
           </Link>
         ))}
       </nav>
-      <form action="/guest" className="my-6 flex flex-col gap-3 sm:flex-row">
+      <form action="/guest" className="my-5 flex flex-col gap-2 sm:flex-row">
         <input type="hidden" name="kind" value={params.kind} />
         <label htmlFor="guest-search" className="sr-only">
           Search by title, author, ISBN, or subject
@@ -81,24 +85,30 @@ export default async function GuestPage({
           </Link>
         )}
       </form>
-      <form action="/guest" className="mb-6 flex flex-wrap items-end gap-3">
-        <input type="hidden" name="kind" value={params.kind} />
-        <input type="hidden" name="search" value={params.search} />
-        <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm font-medium text-[var(--mundia-ink)]">
-          Subject or category
-          <select name="category" defaultValue={params.category} className="catalog-field min-h-11">
-            <option value="">All subjects</option>
-            {result.categories.map((category) => <option key={category} value={category}>{displayText(category)}</option>)}
-          </select>
-        </label>
-        {params.kind === "books" && (
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--mundia-ink)]">
-            <input type="checkbox" name="available" value="true" defaultChecked={params.available} className="size-4 accent-[var(--mundia-navy)]" />
-            Available now
+      <details className="mb-5" open={Boolean(params.category || params.available) || undefined}>
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between border border-[var(--mundia-line)] px-4 text-sm font-semibold text-[var(--mundia-ink)]">
+          Filter results
+          {(params.category || params.available) && <span className="text-xs text-[var(--mundia-navy)]">Active</span>}
+        </summary>
+        <form action="/guest" className="grid gap-3 border border-t-0 border-[var(--mundia-line)] bg-[var(--mundia-surface)] p-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
+          <input type="hidden" name="kind" value={params.kind} />
+          <input type="hidden" name="search" value={params.search} />
+          <label className="flex min-w-0 flex-col gap-1 text-sm font-medium text-[var(--mundia-ink)]">
+            Subject or category
+            <select name="category" defaultValue={params.category} className="catalog-field min-h-11">
+              <option value="">All subjects</option>
+              {result.categories.map((category) => <option key={category} value={category}>{displayText(category)}</option>)}
+            </select>
           </label>
-        )}
-        <button type="submit" className="catalog-page-link min-h-11 px-4">Apply filters</button>
-      </form>
+          {params.kind === "books" && (
+            <label className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--mundia-ink)]">
+              <input type="checkbox" name="available" value="true" defaultChecked={params.available} className="size-5 accent-[var(--mundia-navy)]" />
+              Available now
+            </label>
+          )}
+          <button type="submit" className="catalog-page-link min-h-11 px-4">Apply filters</button>
+        </form>
+      </details>
       <p className="mb-4 text-sm text-[var(--mundia-muted)]">
           {isResources
           ? "Verified resources, with source and licence information."

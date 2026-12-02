@@ -30,6 +30,10 @@ subprojects {
                 useVersion("1.11.4")
                 because("lz4-java 1.10.1 is affected by CVE-2026-106451")
             }
+            if (requested.group == "org.xerial.snappy" && requested.name == "snappy-java") {
+                useVersion("1.1.10.9")
+                because("Earlier snappy-java releases are affected by CVE-2026-108106 and CVE-2026-93451")
+            }
         }
     }
 }

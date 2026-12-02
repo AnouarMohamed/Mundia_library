@@ -58,6 +58,24 @@ test("sign-in is usable at the primary phone viewport", async ({ page }) => {
   }
 });
 
+test("visitors can reach the catalogue and menu on a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/guest");
+  await expectNoHorizontalOverflow(page);
+  await expect(page.getByRole("heading", { name: "Explore the library" })).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: /search by title/i })).toBeVisible();
+  await expect(page.getByText("Browsing as a guest.")).toBeVisible();
+  await expect(page.getByText("Filter results")).toBeVisible();
+
+  const menuButton = page.getByRole("button", { name: "Open site menu" });
+  await menuButton.click();
+  const menu = page.getByRole("dialog", { name: "Library menu" });
+  await expect(menu.getByRole("link", { name: "Course reading lists" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).not.toBeVisible();
+  await expect(menuButton).toBeFocused();
+});
+
 test("core student flows preserve mobile navigation and touch ergonomics", async ({
   page,
 }) => {
@@ -128,14 +146,14 @@ test("core student flows preserve mobile navigation and touch ergonomics", async
   });
   await expect(accountMenuTrigger).toBeEnabled();
   await accountMenuTrigger.click();
-  const accountDialog = page.getByRole("dialog", { name: "Account" });
+  const accountDialog = page.getByRole("dialog", { name: "Library menu" });
   await expect(accountDialog).toBeVisible();
   expect(
     await accountDialog.evaluate((element) => element.matches(":modal")),
   ).toBe(true);
   await expect(page.getByText("Request Admin Access")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Account" })).not.toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Library menu" })).not.toBeVisible();
   await expect(accountMenuTrigger).toBeFocused();
 });
 
@@ -151,6 +169,12 @@ test("admin workspace uses a viewport-safe responsive navigation", async ({
   await signIn(page, admin);
   await page.goto("/admin");
   await expectNoHorizontalOverflow(page);
+
+  await page.goto("/admin/users");
+  await expectNoHorizontalOverflow(page);
+  await expect(page.getByRole("list", { name: "Users" }).locator("li").first()).toBeVisible();
+  await expect(page.locator(".admin-table")).toBeHidden();
+  await page.goto("/admin");
 
   await expect(page.locator(".admin-sidebar")).toBeHidden();
   const navigationTrigger = page.getByRole("button", {

@@ -49,7 +49,6 @@ const Header = async ({ session }: HeaderProps) => {
     { href: "/resources", label: "Open learning" },
     { href: "/courses", label: "Course lists" },
     { href: "/my-library", label: "My library" },
-    { href: "/my-profile", label: "My account" },
   ];
 
   return (
@@ -72,7 +71,7 @@ const Header = async ({ session }: HeaderProps) => {
           </Link>
 
           {/* Desktop Navigation - Hidden on mobile */}
-          <ul className="hidden items-center gap-1 md:flex lg:gap-2">
+          <ul className="hidden items-center gap-1 lg:flex lg:gap-2">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
@@ -106,7 +105,7 @@ const Header = async ({ session }: HeaderProps) => {
 
           {/* Mobile Menu - Shown only on small screens for authenticated users */}
           {session.user && (
-            <div className="md:hidden">
+            <div className="lg:hidden">
               <MobileMenu
                 fullName={fullName}
                 email={email}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import SiteFooter from "@/components/SiteFooter";
+import PublicMobileNavigation from "@/components/PublicMobileNavigation";
 import config from "@/lib/config";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
@@ -13,7 +14,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--mundia-line)] py-4">
+      <header className="flex items-center justify-between gap-3 border-b border-[var(--mundia-line)] py-3 sm:py-4">
         <Link
           href={config.env.guestAccessEnabled ? "/guest" : "/sign-in"}
           aria-label="Mundiapolis Library"
@@ -24,13 +25,13 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             alt="Mundiapolis Library"
             width={161}
             height={50}
-            className="h-auto w-36 sm:w-40"
+            className="h-auto w-32 sm:w-40"
             priority
           />
         </Link>
         <nav
           aria-label="Visitor navigation"
-          className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[var(--mundia-navy)]"
+          className="hidden flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[var(--mundia-navy)] md:flex"
         >
           <Link
             href="/features"
@@ -66,8 +67,17 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             Member sign in
           </Link>
         </nav>
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            href="/sign-in"
+            className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[var(--mundia-navy)]"
+          >
+            Sign in
+          </Link>
+          <PublicMobileNavigation guestAccessEnabled={config.env.guestAccessEnabled} />
+        </div>
       </header>
-      <main id="public-content" className="py-8 sm:py-12">
+      <main id="public-content" className="py-6 sm:py-12">
         {children}
       </main>
       <SiteFooter />

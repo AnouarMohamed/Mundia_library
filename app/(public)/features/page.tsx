@@ -1,20 +1,59 @@
 import Link from "next/link";
 import config from "@/lib/config";
 
-const features = [
-  { title: "Browse the full catalogue", description: "Search books by title, author, ISBN, publisher, and subject, then filter by availability.", href: "/guest?kind=books", guest: true },
-  { title: "Open learning resources", description: "Read or download verified open resources from their official source, with licence and source details.", href: "/guest?kind=resources", guest: true },
-  { title: "Course reading lists", description: "Explore staff-published course lists built from library books and verified open resources.", href: "/courses", guest: true },
-  { title: "Citations and RIS export", description: "Copy a citation or export a portable RIS file from book and resource details.", href: "/guest", guest: true },
-  { title: "Private saved titles", description: "Keep a personal reading list of books and open resources in your member space.", href: "/sign-in?callbackUrl=%2Fmy-library", guest: false },
-  { title: "Missing title requests", description: "Ask library staff to consider a book and follow the review or suggested alternative.", href: "/sign-in?callbackUrl=%2Fmy-library", guest: false },
-  { title: "Resource link reports", description: "Members can flag a broken or mismatched open resource for staff review.", href: "/sign-in", guest: false },
+const publicFeatures = [
+  { title: "Library books", description: "Search the full catalogue and check which books are available.", href: "/guest?kind=books", action: "Browse books" },
+  { title: "Open learning", description: "Read verified resources from their official sources, with licence details.", href: "/guest?kind=resources", action: "Explore resources" },
+  { title: "Course reading lists", description: "Find books and resources recommended by library staff for your course.", href: "/courses", action: "View course lists" },
+  { title: "Citations", description: "Copy a citation or export an RIS file from a title's details page.", href: "/guest", action: "Find a title" },
+];
+
+const memberFeatures = [
+  { title: "Save titles", description: "Keep a private list of books and resources to revisit.", href: "/sign-in?callbackUrl=%2Fmy-library" },
+  { title: "Request a missing book", description: "Suggest a title and follow the library's response.", href: "/sign-in?callbackUrl=%2Fmy-library" },
+  { title: "Report a resource link", description: "Flag a broken or mismatched source for staff review.", href: "/sign-in" },
 ];
 
 export default function FeaturesPage() {
-  const visible = features.filter((feature) => config.env.guestAccessEnabled || !feature.guest);
-  return <article className="mx-auto max-w-5xl">
-    <header className="mb-8 max-w-3xl border-b border-[var(--mundia-line)] pb-6"><p className="text-sm font-medium text-[var(--mundia-gold-strong)]">Library guide</p><h1 className="mt-1 font-serif text-3xl text-[var(--mundia-ink)] sm:text-4xl">What you can do here</h1><p className="mt-3 text-sm leading-7 text-[var(--mundia-muted)]">Explore books, open learning, course readings, and tools for keeping your study materials together.</p><p className="mt-3 text-sm leading-6 text-[var(--mundia-muted)]">Visitors can browse published information and open resources. Borrowing, reservations, saving titles, and requesting books require member sign-in for account security. Library-hosted files require separate rights and safety approval before public delivery.</p></header>
-    <ul className="grid gap-4 md:grid-cols-2">{visible.map((feature) => <li key={feature.title} className="flex flex-col border border-[var(--mundia-line)] bg-[var(--mundia-surface)] p-5"><h2 className="font-serif text-xl text-[var(--mundia-ink)]">{feature.title}</h2><p className="mt-2 flex-1 text-sm leading-6 text-[var(--mundia-muted)]">{feature.description}</p><Link href={feature.href} className="mt-4 inline-flex min-h-11 items-center font-semibold text-[var(--mundia-navy)] hover:underline">{feature.guest ? "Explore" : "Sign in to use this feature"}</Link></li>)}</ul>
-  </article>;
+  return (
+    <article className="mx-auto max-w-4xl">
+      <header className="max-w-2xl border-b border-[var(--mundia-line)] pb-5">
+        <h1 className="font-serif text-3xl text-[var(--mundia-ink)] sm:text-4xl">What you can do here</h1>
+        <p className="mt-2 text-sm leading-6 text-[var(--mundia-muted)] sm:text-base">Explore the library without an account. Sign in when you want to borrow, save, or request a title.</p>
+      </header>
+
+      {config.env.guestAccessEnabled && (
+        <section className="mt-7" aria-labelledby="public-features-title">
+          <h2 id="public-features-title" className="font-serif text-2xl text-[var(--mundia-ink)]">Open to everyone</h2>
+          <ul className="mt-3 divide-y divide-[var(--mundia-line)] border-y border-[var(--mundia-line)]">
+            {publicFeatures.map((feature) => (
+              <li key={feature.title} className="py-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
+                <div>
+                  <h3 className="text-base font-semibold text-[var(--mundia-ink)]">{feature.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-[var(--mundia-muted)]">{feature.description}</p>
+                </div>
+                <Link href={feature.href} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--mundia-navy)] hover:underline sm:mt-0">{feature.action}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="mt-8" aria-labelledby="member-features-title">
+        <h2 id="member-features-title" className="font-serif text-2xl text-[var(--mundia-ink)]">With a member account</h2>
+        <ul className="mt-3 divide-y divide-[var(--mundia-line)] border-y border-[var(--mundia-line)]">
+          {memberFeatures.map((feature) => (
+            <li key={feature.title} className="py-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
+              <div>
+                <h3 className="text-base font-semibold text-[var(--mundia-ink)]">{feature.title}</h3>
+                <p className="mt-1 text-sm leading-6 text-[var(--mundia-muted)]">{feature.description}</p>
+              </div>
+              <Link href={feature.href} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--mundia-navy)] hover:underline sm:mt-0">Sign in</Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm leading-6 text-[var(--mundia-muted)]">Library-hosted files require separate rights and safety approval before they can be public.</p>
+      </section>
+    </article>
+  );
 }

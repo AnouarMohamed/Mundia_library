@@ -12,18 +12,5 @@ export const metadata: Metadata = {
 
 export default function GuestLayout({ children }: { children: ReactNode }) {
   if (!config.env.guestAccessEnabled) notFound();
-  return (
-    <>
-      <div className="mb-8 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-[var(--mundia-line)] pb-4 text-sm">
-        <span className="font-semibold text-[var(--mundia-navy)]">
-          Guest preview
-        </span>
-        <p className="text-[var(--mundia-muted)]">
-          Explore books, open learning, and course lists. Member sign-in is
-          required for account operations.
-        </p>
-      </div>
-      {children}
-    </>
-  );
+  return children;
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LogOut, UserRound, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { showToast } from "@/lib/toast";
 
@@ -33,6 +33,15 @@ const MobileMenu = ({
 
   useEffect(() => {
     setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    const desktopViewport = window.matchMedia("(min-width: 1024px)");
+    const closeAtDesktop = () => {
+      if (desktopViewport.matches) setIsOpen(false);
+    };
+    desktopViewport.addEventListener("change", closeAtDesktop);
+    return () => desktopViewport.removeEventListener("change", closeAtDesktop);
   }, []);
 
   useEffect(() => {
@@ -83,12 +92,12 @@ const MobileMenu = ({
         type="button"
         onClick={() => setIsOpen(true)}
         disabled={!isHydrated}
-        className="flex size-11 items-center justify-center rounded-lg border border-[var(--mundia-line)] bg-[var(--mundia-paper)] text-[var(--mundia-ink)] transition-colors hover:border-[var(--mundia-navy)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mundia-navy)] disabled:opacity-60 md:hidden"
+        className="flex size-11 items-center justify-center rounded-lg border border-[var(--mundia-line)] bg-[var(--mundia-paper)] text-[var(--mundia-ink)] transition-colors hover:border-[var(--mundia-navy)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mundia-navy)] disabled:opacity-60 lg:hidden"
         aria-label="Open account menu"
         aria-expanded={isOpen}
         aria-controls="mobile-account-menu"
       >
-        <UserRound className="size-5" aria-hidden="true" />
+        <Menu className="size-5" aria-hidden="true" />
       </button>
 
       <dialog
@@ -99,7 +108,7 @@ const MobileMenu = ({
           event.preventDefault();
           closeMenu();
         }}
-        className="mobile-account-dialog fixed inset-0 z-50 m-0 h-dvh w-screen max-w-none border-0 bg-transparent p-0 md:hidden"
+        className="mobile-account-dialog fixed inset-0 z-50 m-0 h-dvh w-screen max-w-none border-0 bg-transparent p-0 lg:hidden"
       >
         <button
           type="button"
@@ -114,7 +123,7 @@ const MobileMenu = ({
               id="mobile-account-menu-title"
               className="font-serif text-xl text-[var(--mundia-ink)]"
             >
-              Account
+              Library menu
             </h2>
             <button
               ref={closeButtonRef}
@@ -149,11 +158,23 @@ const MobileMenu = ({
           </div>
 
           <nav className="flex-1 px-3 py-4" aria-label="Account navigation">
+            <Link href="/library" onClick={closeMenu} className={navLinkClass}>
+              Library home
+            </Link>
+            <Link href="/all-books" onClick={closeMenu} className={navLinkClass}>
+              Book catalogue
+            </Link>
             <Link href="/resources" onClick={closeMenu} className={navLinkClass}>
               Open learning resources
             </Link>
+            <Link href="/courses" onClick={closeMenu} className={navLinkClass}>
+              Course reading lists
+            </Link>
+            <Link href="/my-library" onClick={closeMenu} className={navLinkClass}>
+              My library
+            </Link>
             <Link href="/my-profile" onClick={closeMenu} className={navLinkClass}>
-              Account and borrowing history
+              My account
             </Link>
 
             {isAdmin && (

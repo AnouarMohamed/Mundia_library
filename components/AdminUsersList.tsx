@@ -313,6 +313,80 @@ const AdminUsersList: React.FC<AdminUsersListProps> = ({
     });
   };
 
+  const renderUserActions = (user: User) => {
+    const canChangeRole =
+      isSuperAdmin && user.id !== (currentUserId || session?.user?.id);
+    const canReviewPending =
+      user.status === "PENDING" && (user.role === "USER" || isSuperAdmin);
+
+    if (!canChangeRole && !canReviewPending) return null;
+
+    return (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {canChangeRole && user.role !== "USER" && (
+          <button
+            type="button"
+            className="min-h-11 text-sm font-medium text-[var(--mundia-danger)] hover:underline disabled:opacity-50"
+            onClick={() => handleRemoveAdminPrivileges(user.id)}
+            disabled={removeAdminPrivilegesMutation.isPending}
+          >
+            Make student
+          </button>
+        )}
+        {isSuperAdmin && user.role === "USER" && user.status === "APPROVED" && (
+          <button
+            type="button"
+            className="min-h-11 text-sm font-medium text-[var(--mundia-navy)] hover:underline disabled:opacity-50"
+            onClick={() => handleUpdateUserRole(user.id, "ADMIN")}
+            disabled={updateUserRoleMutation.isPending}
+          >
+            Make admin
+          </button>
+        )}
+        {canChangeRole && user.role !== "SUPER_ADMIN" && user.status === "APPROVED" && (
+          <button
+            type="button"
+            className="min-h-11 text-sm font-medium text-[var(--mundia-danger)] hover:underline disabled:opacity-50"
+            onClick={() => handleUpdateUserRole(user.id, "SUPER_ADMIN")}
+            disabled={updateUserRoleMutation.isPending}
+          >
+            Make super admin
+          </button>
+        )}
+        {canChangeRole && user.role === "SUPER_ADMIN" && (
+          <button
+            type="button"
+            className="min-h-11 text-sm font-medium text-[var(--mundia-navy)] hover:underline disabled:opacity-50"
+            onClick={() => handleUpdateUserRole(user.id, "ADMIN")}
+            disabled={updateUserRoleMutation.isPending}
+          >
+            Make admin
+          </button>
+        )}
+        {canReviewPending && (
+          <>
+            <Button
+              size="sm"
+              className="min-h-11 bg-[var(--mundia-success)] text-white hover:opacity-90"
+              onClick={() => handleUpdateUserStatus(user.id, "APPROVED")}
+              disabled={updateUserStatusMutation.isPending}
+            >
+              Approve
+            </Button>
+            <Button
+              size="sm"
+              className="min-h-11 bg-[var(--mundia-danger)] text-white hover:opacity-90"
+              onClick={() => handleUpdateUserStatus(user.id, "REJECTED")}
+              disabled={updateUserStatusMutation.isPending}
+            >
+              Reject
+            </Button>
+          </>
+        )}
+      </div>
+    );
+  };
+
   // Show skeleton while loading (only if no initial data)
   if (
     (usersLoading && (!initialUsers || initialUsers.length === 0)) ||
@@ -565,7 +639,51 @@ const AdminUsersList: React.FC<AdminUsersListProps> = ({
         </div>
       )}
 
-      <div className="mt-4 w-full overflow-hidden sm:mt-7">
+      <div className="mt-4 md:hidden">
+        {users.length === 0 ? (
+          <div className="border-y border-[var(--mundia-line)] py-8 text-center">
+            <p className="text-sm text-[var(--mundia-muted)]">No users match these filters.</p>
+            {hasActiveFilters && (
+              <Button variant="outline" onClick={clearFilters} className="mt-3 min-h-11">
+                Clear filters
+              </Button>
+            )}
+          </div>
+        ) : (
+          <ul aria-label="Users" className="divide-y divide-[var(--mundia-line)] border-y border-[var(--mundia-line)]">
+            {users.map((user) => (
+              <li key={user.id} className="py-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold text-[var(--mundia-ink)]">{user.fullName}</h3>
+                    <p className="break-all text-sm text-[var(--mundia-muted)]">{user.email}</p>
+                  </div>
+                  <span className={`status-pill ${user.status === "APPROVED" ? "status-success" : user.status === "PENDING" ? "status-warning" : "status-danger"}`}>
+                    {formatStatusLabel(user.status)}
+                  </span>
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <dt className="text-[var(--mundia-muted)]">University ID</dt>
+                    <dd className="mt-1 font-medium text-[var(--mundia-ink)]">{user.universityId}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[var(--mundia-muted)]">Role</dt>
+                    <dd className="mt-1 font-medium text-[var(--mundia-ink)]">{formatRoleLabel(user.role)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[var(--mundia-muted)]">Joined</dt>
+                    <dd className="mt-1 font-medium text-[var(--mundia-ink)]">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "N/A"}</dd>
+                  </div>
+                </dl>
+                <div className="mt-2">{renderUserActions(user)}</div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-4 hidden w-full overflow-hidden sm:mt-7 md:block">
         <div className="overflow-x-auto">
           <table className="admin-table">
             <thead>
@@ -637,94 +755,7 @@ const AdminUsersList: React.FC<AdminUsersListProps> = ({
                         : "N/A"}
                     </td>
                     <td>
-                      <div className="flex flex-col gap-1 sm:flex-row sm:gap-2">
-                        {/* Role governance is visible only to super admins. */}
-                        {isSuperAdmin &&
-                          user.role !== "USER" &&
-                          user.id !== (currentUserId || session?.user?.id) && (
-                            <button
-                              type="button"
-                              className="min-h-9 text-left text-sm font-medium text-[var(--mundia-danger)] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                              onClick={() =>
-                                handleRemoveAdminPrivileges(user.id)
-                              }
-                              disabled={removeAdminPrivilegesMutation.isPending}
-                            >
-                              Make student
-                            </button>
-                          )}
-
-                        {isSuperAdmin && user.role === "USER" && (
-                          <button
-                            type="button"
-                            className="min-h-9 text-left text-sm font-medium text-[var(--mundia-navy)] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                            onClick={() =>
-                              handleUpdateUserRole(user.id, "ADMIN")
-                            }
-                            disabled={updateUserRoleMutation.isPending}
-                          >
-                            Make admin
-                          </button>
-                        )}
-
-                        {isSuperAdmin &&
-                          user.role !== "SUPER_ADMIN" &&
-                          user.status === "APPROVED" &&
-                          user.id !== (currentUserId || session?.user?.id) && (
-                            <button
-                              type="button"
-                              className="min-h-9 text-left text-sm font-medium text-[var(--mundia-danger)] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                              onClick={() =>
-                                handleUpdateUserRole(user.id, "SUPER_ADMIN")
-                              }
-                              disabled={updateUserRoleMutation.isPending}
-                            >
-                              Make super admin
-                            </button>
-                          )}
-
-                        {isSuperAdmin &&
-                          user.role === "SUPER_ADMIN" &&
-                          user.id !== (currentUserId || session?.user?.id) && (
-                            <button
-                              type="button"
-                              className="min-h-9 text-left text-sm font-medium text-[var(--mundia-navy)] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                              onClick={() =>
-                                handleUpdateUserRole(user.id, "ADMIN")
-                              }
-                              disabled={updateUserRoleMutation.isPending}
-                            >
-                              Make admin
-                            </button>
-                          )}
-
-                        {/* Show Approve/Reject for pending users */}
-                        {user.status === "PENDING" &&
-                          (user.role === "USER" || isSuperAdmin) && (
-                          <>
-                            <Button
-                              size="sm"
-                              className="min-h-11 bg-[var(--mundia-success)] text-white hover:opacity-90"
-                              onClick={() =>
-                                handleUpdateUserStatus(user.id, "APPROVED")
-                              }
-                              disabled={updateUserStatusMutation.isPending}
-                            >
-                              Approve
-                            </Button>
-                            <Button
-                              size="sm"
-                              className="min-h-11 bg-[var(--mundia-danger)] text-white hover:opacity-90"
-                              onClick={() =>
-                                handleUpdateUserStatus(user.id, "REJECTED")
-                              }
-                              disabled={updateUserStatusMutation.isPending}
-                            >
-                              Reject
-                            </Button>
-                          </>
-                        )}
-                      </div>
+                      {renderUserActions(user)}
                     </td>
                   </tr>
                 ))

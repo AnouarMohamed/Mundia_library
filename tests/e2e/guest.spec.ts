@@ -10,9 +10,9 @@ test("guests can explore without acquiring member authority", async ({
   await page.getByRole("link", { name: "Continue as guest" }).click();
   await expect(page).toHaveURL(/\/guest$/);
   await expect(
-    page.getByRole("heading", { name: "A place to discover your next read" }),
+    page.getByRole("heading", { name: "Explore the library" }),
   ).toBeVisible();
-  await expect(page.getByRole("complementary", { name: "Guest access" })).toContainText("borrowing, reservations, reviews, saved titles, and staff tools require member sign-in");
+  await expect(page.getByRole("complementary", { name: "Guest access" })).toContainText("Sign in to borrow, save, review, or request titles.");
   await page
     .getByLabel("Search by title, author, ISBN, or subject")
     .fill("NoSuchGuestBook_91827");
