@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20 AS base
+FROM node:24-alpine3.23@sha256:5628fc5dfc8988bba1d56977ef27a39c4d42e3f33f6cf59c207e19e1379c8b35 AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -39,12 +39,18 @@ COPY --from=builder /app/.next/static ./.next/static
 RUN rm -rf ./node_modules/next/node_modules/postcss
 COPY --from=builder /app/node_modules/postcss ./node_modules/next/node_modules/postcss
 
-FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:9eeb7f5887d0e239e78264b06f7f11d2e14be534050481803a9e4728fcdd278e AS runner
+FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV APP_ENV=production
 ENV HOSTNAME=0.0.0.0
-COPY --from=runner-files --chown=65532:65532 /app /app
-USER 65532:65532
+RUN apk upgrade --no-cache \
+    && addgroup -S -g 10001 app \
+    && adduser -S -D -H -u 10001 -G app app \
+    && rm -rf /usr/local/lib/node_modules /opt/yarn-v1.22.22 \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx \
+        /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+COPY --from=runner-files --chown=10001:10001 /app /app
+USER 10001:10001
 EXPOSE 3000
 CMD ["server.js"]

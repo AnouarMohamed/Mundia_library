@@ -15,7 +15,11 @@ COPY notification-service/build.gradle.kts notification-service/gradle.lockfile 
 COPY web-bff/build.gradle.kts web-bff/gradle.lockfile ./web-bff/
 
 RUN --mount=type=cache,target=/root/.gradle \
-    ./gradlew --quiet :membership-service:dependencies --no-daemon
+    for attempt in 1 2 3; do \
+        ./gradlew --quiet :membership-service:dependencies --no-daemon && break; \
+        if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+        sleep 5; \
+    done
 
 COPY membership-service/src ./membership-service/src
 

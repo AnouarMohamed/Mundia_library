@@ -498,6 +498,7 @@ jobs:
       packages: write
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         include:
           - name: web
@@ -558,7 +559,16 @@ jobs:
       - name: Log in to GitHub Container Registry
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: echo "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        run: |
+          for attempt in 1 2 3; do
+            if printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin; then
+              exit 0
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            sleep 5
+          done
 
       - name: Resolve image metadata
         id: metadata

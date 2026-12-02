@@ -43,6 +43,7 @@ jobs:
       security-events: write
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         include:
           - name: web
