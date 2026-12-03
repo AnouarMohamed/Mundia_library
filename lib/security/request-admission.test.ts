@@ -59,6 +59,31 @@ describe("request admission classification", () => {
     expect(requiresRequestAdmission(serverAction)).toBe(true);
   });
 
+  it("budgets session reads separately from sign-in and other auth actions", () => {
+    for (const method of ["GET", "HEAD"]) {
+      const session = new NextRequest(
+        "https://library.example.edu/api/auth/session",
+        { method },
+      );
+      expect(classifyRequestBudget(session)).toEqual({
+        scope: "request:read",
+        limit: 300,
+      });
+    }
+
+    for (const [path, method] of [
+      ["/api/auth/session", "POST"],
+      ["/api/auth/csrf", "GET"],
+      ["/api/auth/callback/credentials", "POST"],
+    ]) {
+      expect(
+        classifyRequestBudget(
+          new NextRequest(`https://library.example.edu${path}`, { method }),
+        ),
+      ).toEqual({ scope: "request:sensitive", limit: 30 });
+    }
+  });
+
   it("does not spend budgets on document reads or CORS preflight", () => {
     expect(
       requiresRequestAdmission(

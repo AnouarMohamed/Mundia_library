@@ -34,18 +34,20 @@ const Layout = async ({ children }: { children: ReactNode }) => {
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       {/* Left side: Authentication form container */}
-      <section className="flex items-start justify-center bg-[var(--mundia-paper)] px-6 pb-12 pt-[max(3rem,env(safe-area-inset-top))] sm:items-center sm:py-12">
-        <div className="mx-auto w-full max-w-sm">
-          {/* Brand Logo */}
-          <img
-            src="/images/mundiapolis-logo-transparent.png"
-            alt="Mundiapolis"
-            width={200}
-            height={67}
-            className="mb-9 h-auto w-[180px] sm:mb-10 sm:w-[220px]"
-          />
-          {/* Auth form (children) */}
-          {children}
+      <section className="flex min-h-dvh justify-center bg-[var(--mundia-paper)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] sm:py-10">
+        <div className="mx-auto flex w-full max-w-sm flex-col">
+          <div className="flex flex-1 flex-col justify-center">
+            {/* Brand Logo */}
+            <img
+              src="/images/mundiapolis-logo-transparent.png"
+              alt="Mundiapolis"
+              width={200}
+              height={67}
+              className="mb-9 h-auto w-[180px] sm:mb-10 sm:w-[220px]"
+            />
+            {/* Auth form (children) */}
+            {children}
+          </div>
           <SiteFooter />
         </div>
       </section>

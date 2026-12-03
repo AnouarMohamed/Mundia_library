@@ -109,7 +109,6 @@ const Header = async ({ session }: HeaderProps) => {
               <MobileMenu
                 fullName={fullName}
                 email={email}
-                universityId={universityId}
                 isAdmin={isAdmin}
               />
             </div>

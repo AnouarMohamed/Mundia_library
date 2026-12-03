@@ -24,3 +24,5 @@ tools
 *.tsbuildinfo
 .devrun.log
 screenshots
+.playwright-cli
+output/playwright

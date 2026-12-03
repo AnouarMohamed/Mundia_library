@@ -410,12 +410,23 @@
     }
   }
 
-  .mobile-account-dialog::backdrop {
-    background: oklch(15% 0.025 255 / 0.38);
+  .mobile-navigation-dialog::backdrop {
+    background: oklch(15% 0.025 255 / 0.5);
   }
 
-  .public-mobile-navigation-dialog::backdrop {
-    background: oklch(15% 0.025 255 / 0.38);
+  .mobile-navigation-dialog[open] .mobile-navigation-panel {
+    animation: mobile-navigation-enter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  @keyframes mobile-navigation-enter {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-navigation-dialog[open] .mobile-navigation-panel {
+      animation: none;
+    }
   }
 
   /* Book Overview */

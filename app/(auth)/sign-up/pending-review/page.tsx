@@ -16,15 +16,16 @@ export default function StudentPendingReviewPage() {
           Your account is awaiting review
         </h1>
         <p className="mt-2 text-sm leading-6 text-[var(--mundia-muted)]">
-          Library staff will review your request. Member actions stay unavailable
-          until an administrator approves your account.
+          Library staff will review your request. You can browse books, course
+          reading lists, and verified open learning while you wait. Borrowing,
+          saving, and other member actions become available after approval.
         </p>
       </div>
       <Link
-        href="/sign-in"
-        className="inline-flex min-h-11 items-center font-semibold text-[var(--mundia-navy)] hover:underline"
+        href="/guest"
+        className="inline-flex min-h-11 items-center bg-[var(--mundia-navy)] px-5 font-semibold text-white hover:bg-[var(--mundia-navy-strong)]"
       >
-        Return to sign in
+        Explore as a guest
       </Link>
     </section>
   );

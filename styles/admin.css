@@ -240,7 +240,7 @@
 
   /* Header */
   .admin-header {
-    @apply mb-5 flex items-center justify-between gap-4 rounded-lg border px-4 py-4 sm:mb-10 sm:px-6 sm:py-5;
+    @apply mb-5 flex items-center justify-between gap-4 rounded-lg border px-4 py-3 sm:mb-8 sm:px-6 sm:py-4;
     border-color: var(--mundia-line);
     background: var(--mundia-surface);
     box-shadow: none;
@@ -279,10 +279,6 @@
 
     border-color: var(--mundia-line);
     background: var(--mundia-paper);
-  }
-
-  .admin-mobile-navigation-dialog::backdrop {
-    background: oklch(15% 0.025 255 / 0.42);
   }
 
   /* User Card */

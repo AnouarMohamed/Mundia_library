@@ -19,13 +19,12 @@ export default function CheckStudentEmailPage() {
         </h1>
         <p className="mt-2 text-sm leading-6 text-[var(--mundia-muted)]">
           If this email can be used for a new account, a verification link will
-          arrive shortly. Check your spam folder too. The link expires after 30
-          minutes.
+          arrive shortly. Open it from your Mundiapolis inbox to continue.
+          The link expires after 30 minutes.
         </p>
         <p className="mt-3 text-sm leading-6 text-[var(--mundia-muted)]">
-          Already registered? No signup email is sent for an existing account.
-          Sign in with your library credentials, or contact the library if you
-          need help accessing your account.
+          Already have a library account? Sign in with your existing credentials.
+          If you need help accessing it, contact the library.
         </p>
       </div>
       <ResendStudentVerificationForm />

@@ -40,6 +40,15 @@ export const requiresRequestAdmission = (request: NextRequest) => {
 export const classifyRequestBudget = (request: NextRequest): RequestBudget => {
   const { pathname } = request.nextUrl;
   if (isGuestPath(pathname)) return { scope: "request:guest", limit: 60 };
+  // Auth.js reads this endpoint on page navigation and tab focus. Keep
+  // sign-in and callbacks on the strict budget without exhausting it on
+  // ordinary session refreshes behind a shared campus address.
+  if (
+    pathname === "/api/auth/session" &&
+    (request.method === "GET" || request.method === "HEAD")
+  ) {
+    return { scope: "request:read", limit: 300 };
+  }
   if (
     SENSITIVE_PATH_SEGMENTS.some((segment) => pathname.includes(segment)) ||
     pathname === "/sign-in" ||

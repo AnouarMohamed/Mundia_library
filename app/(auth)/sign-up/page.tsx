@@ -42,7 +42,8 @@ export default function StudentRegistrationPage() {
         </h1>
         <p className="mt-2 text-sm leading-6 text-[var(--mundia-muted)]">
           Start with your university email. We’ll verify your mailbox before
-          collecting account details.
+          collecting account details. After that, library staff will review
+          your request before you can sign in.
         </p>
       </div>
       <StudentEmailRegistrationForm />

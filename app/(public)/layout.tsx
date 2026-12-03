@@ -7,7 +7,7 @@ import config from "@/lib/config";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto min-h-screen max-w-[1280px] px-4 sm:px-8 lg:px-12">
+    <div className="mx-auto flex min-h-screen max-w-[1280px] flex-col px-4 sm:px-8 lg:px-12">
       <a
         href="#public-content"
         className="sr-only focus:not-sr-only focus:inline-block focus:py-3"
@@ -77,7 +77,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           <PublicMobileNavigation guestAccessEnabled={config.env.guestAccessEnabled} />
         </div>
       </header>
-      <main id="public-content" className="py-6 sm:py-12">
+      <main id="public-content" className="flex-1 py-6 sm:py-12">
         {children}
       </main>
       <SiteFooter />

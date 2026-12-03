@@ -13,6 +13,7 @@ import {
 } from "@/lib/actions/student-registration";
 
 const inputClassName = "form-input min-h-11";
+const signupEmailStorageKey = "mundia-student-signup-email";
 
 export function StudentEmailRegistrationForm() {
   const router = useRouter();
@@ -23,15 +24,23 @@ export function StudentEmailRegistrationForm() {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
-    startTransition(() => {
-      void (async () => {
-        const result = await requestStudentVerification(email);
+    startTransition(async () => {
+      try {
+        const normalizedEmail = email.trim().toLowerCase();
+        const result = await requestStudentVerification(normalizedEmail);
         if (result.success) {
+          try {
+            window.sessionStorage.setItem(signupEmailStorageKey, normalizedEmail);
+          } catch {
+            // Registration still works when browser storage is unavailable.
+          }
           router.push("/sign-up/check-email");
           return;
         }
         setError(result.error ?? "Registration could not be started.");
-      })();
+      } catch {
+        setError("We could not start registration. Please try again.");
+      }
     });
   };
 
@@ -97,65 +106,91 @@ export function ResendStudentVerificationForm() {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  useEffect(() => {
+    try {
+      setEmail(window.sessionStorage.getItem(signupEmailStorageKey) ?? "");
+    } catch {
+      // A direct visit can still enter an address manually.
+    }
+  }, []);
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
     setMessage(null);
-    startTransition(() => {
-      void (async () => {
-        const result = await requestStudentVerification(email);
+    startTransition(async () => {
+      try {
+        const normalizedEmail = email.trim().toLowerCase();
+        const result = await requestStudentVerification(normalizedEmail);
         if (!result.success) {
           setError(result.error ?? "Please check the email address and try again.");
           return;
         }
+        try {
+          window.sessionStorage.setItem(signupEmailStorageKey, normalizedEmail);
+        } catch {
+          // The resend result does not depend on browser storage.
+        }
         setMessage(
-          "If this email can be used for a new account, a verification link will arrive shortly. Existing accounts can sign in instead.",
+          "If this address can be used for a new account, another link will arrive shortly.",
         );
-      })();
+      } catch {
+        setError("We could not request another link. Please try again.");
+      }
     });
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <label
-        htmlFor="resend-student-email"
-        className="text-sm font-medium text-[var(--mundia-ink)]"
-      >
-        Resend a verification link
-      </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Input
-          id="resend-student-email"
-          type="email"
-          autoComplete="email"
-          maxLength={254}
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className={inputClassName}
-        />
-        <Button
-          type="submit"
-          variant="outline"
-          className="min-h-11 shrink-0"
-          disabled={isPending}
-        >
-          {isPending ? "Sending…" : "Resend link"}
-        </Button>
+    <details className="border-t border-[var(--mundia-line)] pt-5">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[var(--mundia-navy)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mundia-navy)]">
+        Didn’t receive the email?
+      </summary>
+      <div className="space-y-4 pb-1 pt-3">
+        <p className="text-sm leading-6 text-[var(--mundia-muted)]">
+          Allow a minute for delivery, then check your spam folder. You can
+          request another link below. If you already have an account, sign in.
+        </p>
+        <form onSubmit={submit} className="space-y-3">
+          <label
+            htmlFor="resend-student-email"
+            className="text-sm font-medium text-[var(--mundia-ink)]"
+          >
+            Mundiapolis student email
+          </label>
+          <Input
+            id="resend-student-email"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className={inputClassName}
+            placeholder="name@mundiapolis.ma"
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            className="min-h-11 w-full"
+            disabled={isPending}
+          >
+            {isPending ? "Requesting link…" : "Request another link"}
+          </Button>
+        </form>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {message && (
+          <output className="block text-sm text-[var(--mundia-success-strong)]">
+            {message}
+          </output>
+        )}
       </div>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {message && (
-        <output className="block text-sm text-[var(--mundia-success-strong)]">
-          {message}
-        </output>
-      )}
-    </form>
+    </details>
   );
 }
 
 export function VerifyStudentEmailForm() {
   const router = useRouter();
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -173,34 +208,48 @@ export function VerifyStudentEmailForm() {
 
   const verify = () => {
     setError(null);
-    startTransition(() => {
-      void (async () => {
+    if (!token) return;
+    startTransition(async () => {
+      try {
         const result = await verifyStudentEmail(token);
         if (result.success) {
+          try {
+            window.sessionStorage.removeItem(signupEmailStorageKey);
+          } catch {
+            // Verification does not depend on browser storage.
+          }
           router.replace("/sign-up/complete");
           return;
         }
         setError("This link is invalid or expired. Request a new verification email.");
-      })();
+        setToken("");
+      } catch {
+        setError("We could not verify the link. Please try again.");
+      }
     });
   };
 
   return (
     <div className="space-y-4">
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {!token && (
+      {token === null && (
+        <p className="text-sm text-[var(--mundia-muted)]">Checking your link…</p>
+      )}
+      {token === "" && (
         <p className="text-sm text-[var(--mundia-muted)]">
           Open the verification link from your Mundiapolis inbox to continue.
         </p>
       )}
-      <Button
-        type="button"
-        className="min-h-12 w-full bg-[var(--mundia-navy)] text-base font-semibold text-[var(--mundia-paper)] hover:bg-[var(--mundia-navy-strong)]"
-        disabled={!token || isPending}
-        onClick={verify}
-      >
-        {isPending ? "Verifying email…" : "Verify email and continue"}
-      </Button>
+      {token && (
+        <Button
+          type="button"
+          className="min-h-12 w-full bg-[var(--mundia-navy)] text-base font-semibold text-[var(--mundia-paper)] hover:bg-[var(--mundia-navy-strong)]"
+          disabled={isPending}
+          onClick={verify}
+        >
+          {isPending ? "Verifying email…" : "Verify email and continue"}
+        </Button>
+      )}
       <Link
         href="/sign-up/check-email"
         className="block text-center text-sm font-semibold text-[var(--mundia-navy)] hover:underline"
@@ -225,15 +274,17 @@ export function CompleteStudentRegistrationForm() {
       universityId: formData.get("universityId"),
       password: formData.get("password"),
     };
-    startTransition(() => {
-      void (async () => {
+    startTransition(async () => {
+      try {
         const result = await finishStudentRegistration(details);
         if (result.success) {
           router.replace("/sign-up/pending-review");
           return;
         }
         setError(result.error ?? "Check your details and try again.");
-      })();
+      } catch {
+        setError("We could not submit your account request. Please try again.");
+      }
     });
   };
 

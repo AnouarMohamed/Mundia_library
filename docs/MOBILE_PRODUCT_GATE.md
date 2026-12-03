@@ -5,6 +5,9 @@ student checking availability, requesting a book, or reading a due date on a
 phone between classes. Desktop remains the primary operating surface for the
 library administration area.
 
+The [product screenshot gallery](SCREENSHOTS.md) shows every visitor, member,
+and staff page at phone and desktop sizes, including the three phone menus.
+
 ## Architecture Rules
 
 - Student catalog, recommendations, book metadata, availability, and profile

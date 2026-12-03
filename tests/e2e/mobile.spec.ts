@@ -19,6 +19,7 @@ const signIn = async (
   }
 
   await page.goto("/sign-in");
+  await page.waitForLoadState("networkidle");
   await page.getByLabel(/email/i).fill(credentials.email);
   await page.getByLabel(/password/i).fill(credentials.password);
   await page.getByRole("button", { name: /^sign in$/i }).click();
@@ -58,6 +59,20 @@ test("sign-in is usable at the primary phone viewport", async ({ page }) => {
   }
 });
 
+test("registration waiting screen reveals resend controls only when needed", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/sign-up/check-email");
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Mundiapolis student email" })).toBeHidden();
+  await page.getByText("Didn’t receive the email?").click();
+  await expect(page.getByRole("textbox", { name: "Mundiapolis student email" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  await page.goto("/verify-email");
+  await expect(page.getByRole("button", { name: "Verify email and continue" })).toHaveCount(0);
+  await expect(page.getByText("Open the verification link from your Mundiapolis inbox")).toBeVisible();
+});
+
 test("visitors can reach the catalogue and menu on a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/guest");
@@ -69,11 +84,23 @@ test("visitors can reach the catalogue and menu on a narrow phone", async ({ pag
 
   const menuButton = page.getByRole("button", { name: "Open site menu" });
   await menuButton.click();
-  const menu = page.getByRole("dialog", { name: "Library menu" });
+  const menu = page.getByRole("dialog", { name: "Explore" });
   await expect(menu.getByRole("link", { name: "Course reading lists" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Member sign in" })).toBeInViewport();
+  const drawer = menu.locator("div").first();
+  const drawerBounds = await drawer.boundingBox();
+  expect(Math.round(drawerBounds?.width ?? 0)).toBe(320);
+  expect(Math.round(drawerBounds?.height ?? 0)).toBe(700);
   await page.keyboard.press("Escape");
   await expect(menu).not.toBeVisible();
   await expect(menuButton).toBeFocused();
+
+  await page.setViewportSize({ width: 700, height: 800 });
+  await menuButton.click();
+  await expect
+    .poll(() => drawer.evaluate((element) => Math.round(element.getBoundingClientRect().right)))
+    .toBe(700);
+  await page.keyboard.press("Escape");
 });
 
 test("core student flows preserve mobile navigation and touch ergonomics", async ({
@@ -106,7 +133,7 @@ test("core student flows preserve mobile navigation and touch ergonomics", async
   const search = page.getByLabel("Search by title or author");
   await expect(search).toBeVisible();
   expect((await search.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
-  await expect(page.getByText("Filters and sorting")).toBeVisible();
+  await expect(page.getByText("Filters and sorting").first()).toBeVisible();
   const catalogCovers = page.locator("[data-book-cover] img");
   expect(await catalogCovers.count()).toBeGreaterThanOrEqual(3);
   await expect(catalogCovers.first()).toHaveAttribute("srcset", /\S/);
@@ -148,6 +175,7 @@ test("core student flows preserve mobile navigation and touch ergonomics", async
   await accountMenuTrigger.click();
   const accountDialog = page.getByRole("dialog", { name: "Library menu" });
   await expect(accountDialog).toBeVisible();
+  await expect(accountDialog.getByRole("button", { name: "Sign out" })).toBeInViewport();
   expect(
     await accountDialog.evaluate((element) => element.matches(":modal")),
   ).toBe(true);
@@ -169,6 +197,8 @@ test("admin workspace uses a viewport-safe responsive navigation", async ({
   await signIn(page, admin);
   await page.goto("/admin");
   await expectNoHorizontalOverflow(page);
+  await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Borrow requests Waiting for a decision/ })).toBeInViewport();
 
   await page.goto("/admin/users");
   await expectNoHorizontalOverflow(page);
@@ -186,7 +216,7 @@ test("admin workspace uses a viewport-safe responsive navigation", async ({
 
   await navigationTrigger.click();
   const navigationDialog = page.getByRole("dialog", {
-    name: "Admin navigation",
+    name: "Staff menu",
   });
   const navigationDialogElement = page.locator("#admin-mobile-navigation");
   await expect(navigationDialog).toBeVisible();
@@ -194,7 +224,8 @@ test("admin workspace uses a viewport-safe responsive navigation", async ({
     await navigationDialog.evaluate((element) => element.matches(":modal")),
   ).toBe(true);
   const drawer = navigationDialog.locator("div").first();
-  expect((await drawer.boundingBox())?.width ?? 0).toBeLessThanOrEqual(304);
+  expect(Math.round((await drawer.boundingBox())?.width ?? 0)).toBe(360);
+  expect(Math.round((await drawer.boundingBox())?.height ?? 0)).toBe(800);
   const firstNavigationLink = navigationDialog.getByRole("link", {
     name: "Home",
   });
@@ -208,6 +239,9 @@ test("admin workspace uses a viewport-safe responsive navigation", async ({
   await expect(
     navigationDialog.getByRole("link", { name: "Renewal Requests" }),
   ).toBeVisible();
+  await expect(
+    navigationDialog.getByRole("link", { name: "Back to library" }),
+  ).toBeInViewport();
 
   await navigationDialog
     .getByRole("link", { name: "Account Requests" })
@@ -220,6 +254,11 @@ test("admin workspace uses a viewport-safe responsive navigation", async ({
   await expect
     .poll(() => page.evaluate(() => document.body.style.overflow))
     .toBe("hidden");
+
+  await page.setViewportSize({ width: 700, height: 800 });
+  await expect
+    .poll(() => drawer.evaluate((element) => Math.round(element.getBoundingClientRect().right)))
+    .toBe(700);
 
   await page.setViewportSize({ width: 1024, height: 700 });
   await expect(navigationDialog).not.toBeVisible();

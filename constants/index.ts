@@ -29,67 +29,6 @@ export const navigationLinks = [
 ];
 
 /**
- * Sidebar navigation links for the administrative dashboard.
- */
-export const adminSideBarLinks = [
-  {
-    img: "/icons/admin/home.svg",
-    route: "/admin",
-    text: "Home",
-  },
-  {
-    img: "/icons/admin/edit.svg",
-    route: "/admin/automation",
-    text: "Automation",
-  },
-  {
-    img: "/icons/admin/users.svg",
-    route: "/admin/users",
-    text: "All Users",
-  },
-  {
-    img: "/icons/admin/book.svg",
-    route: "/admin/books",
-    text: "All Books",
-  },
-  {
-    img: "/icons/admin/book.svg",
-    route: "/admin/learning-resources",
-    text: "Learning Resources",
-  },
-  {
-    img: "/icons/admin/book.svg",
-    route: "/admin/course-reading-lists",
-    text: "Course Reading Lists",
-  },
-  {
-    img: "/icons/admin/bookmark.svg",
-    route: "/admin/title-requests",
-    text: "Missing Title Requests",
-  },
-  {
-    img: "/icons/admin/bookmark.svg",
-    route: "/admin/resource-reports",
-    text: "Resource Reports",
-  },
-  {
-    img: "/icons/admin/bookmark.svg",
-    route: "/admin/book-requests",
-    text: "Borrow Requests",
-  },
-  {
-    img: "/icons/admin/renewal.svg",
-    route: "/admin/renewal-requests",
-    text: "Renewal Requests",
-  },
-  {
-    img: "/icons/admin/user.svg",
-    route: "/admin/account-requests",
-    text: "Account Requests",
-  },
-];
-
-/**
  * Human-readable labels for student registration and profile form fields.
  */
 export const FIELD_NAMES = {

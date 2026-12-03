@@ -18,11 +18,9 @@ import {
 } from "recharts";
 import {
   ArrowDownToLine,
-  ArrowUpFromLine,
   BookOpen,
-  ChartColumnIncreasing,
+  ChevronRight,
   LibraryBig,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 import AdminStatsSkeleton from "@/components/skeletons/AdminStatsSkeleton";
@@ -197,23 +195,23 @@ const MetricCard = ({
   const styles = toneStyles[tone];
 
   return (
-    <article className="min-w-0 border-b border-[var(--mundia-line)] p-4 last:border-b-0 sm:border-b-0 sm:border-r sm:p-5 sm:[&:nth-child(2)]:border-r-0 xl:[&:nth-child(2)]:border-r xl:last:border-r-0">
+    <article className="min-w-0 border-b border-r border-[var(--mundia-line)] p-4 [&:nth-child(even)]:border-r-0 [&:nth-child(n+3)]:border-b-0 sm:p-5 xl:border-b-0 xl:[&:nth-child(even)]:border-r xl:last:border-r-0">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-[var(--mundia-muted)]">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-[var(--mundia-muted)] sm:text-sm">
             {title}
           </p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--mundia-ink)] sm:text-3xl">
+          <p className="mt-2 text-xl font-bold tracking-tight text-[var(--mundia-ink)] sm:text-3xl">
             {value}
           </p>
         </div>
         <span
-          className={`inline-flex size-10 items-center justify-center rounded-lg ${styles.badge}`}
+          className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg sm:size-10 ${styles.badge}`}
         >
-          <Icon className="size-5" />
+          <Icon className="size-4 sm:size-5" />
         </span>
       </div>
-      <p className="mt-3 text-xs font-medium text-[var(--mundia-ink)]/65">
+      <p className="mt-2 text-xs font-medium leading-5 text-[var(--mundia-ink)]/65 sm:mt-3">
         {subtitle}
       </p>
     </article>
@@ -275,7 +273,6 @@ const AdminDashboardContent: React.FC<AdminDashboardContentProps> = ({
   const totalUsers = toNumber(statsData.totalUsers);
   const approvedUsers = toNumber(statsData.approvedUsers);
   const pendingUsers = toNumber(statsData.pendingUsers);
-  const adminUsers = toNumber(statsData.adminUsers);
   const totalBooks = toNumber(statsData.totalBooks);
   const totalCopies = toNumber(statsData.totalCopies);
   const availableCopies = toNumber(statsData.availableCopies);
@@ -288,7 +285,6 @@ const AdminDashboardContent: React.FC<AdminDashboardContentProps> = ({
   const returnedBooks = toNumber(statsData.returnedBooks);
   const activeBooks = toNumber(statsData.activeBooks);
   const inactiveBooks = toNumber(statsData.inactiveBooks);
-  const booksWithISBN = toNumber(statsData.booksWithISBN);
   const averagePageCount = toNumber(statsData.averagePageCount);
 
   const recentBorrows = (statsData.recentBorrows ?? []) as RecentBorrow[];
@@ -329,7 +325,7 @@ const AdminDashboardContent: React.FC<AdminDashboardContentProps> = ({
   const approvalRate = toPercent(approvedUsers, totalUsers);
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] space-y-6 pr-1 sm:space-y-8 sm:pr-2 lg:pr-4">
+    <div className="mx-auto w-full max-w-[1500px] space-y-6 sm:space-y-8">
       {successMessage === "admin-granted" && (
         <div className="status-success rounded-lg border px-4 py-3">
           <p className="text-sm font-semibold">Admin access granted</p>
@@ -339,19 +335,18 @@ const AdminDashboardContent: React.FC<AdminDashboardContentProps> = ({
         </div>
       )}
 
-      <header className="mb-8 space-y-5">
+      <header>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="font-serif text-3xl font-normal tracking-tight text-[var(--mundia-ink)] sm:text-4xl">
               Circulation desk
             </h2>
             <p className="max-w-2xl text-sm text-[var(--mundia-ink)]/70 sm:text-base">
-              Review active requests, circulation trends, and catalog health
-              from one staff view.
+              Requests and collection activity at a glance.
             </p>
           </div>
 
-          <dl className="grid min-w-[260px] grid-cols-2 overflow-hidden rounded-lg border border-[var(--mundia-line)] bg-[var(--mundia-surface)]">
+          <dl className="hidden min-w-[260px] grid-cols-2 overflow-hidden rounded-lg border border-[var(--mundia-line)] bg-[var(--mundia-surface)] sm:grid">
             <div className="border-r border-[var(--mundia-line)] px-4 py-3">
               <dt className="text-sm text-[var(--mundia-muted)]">
                 Borrow utilization
@@ -372,7 +367,43 @@ const AdminDashboardContent: React.FC<AdminDashboardContentProps> = ({
         </div>
       </header>
 
-      <section className="grid grid-cols-1 overflow-hidden rounded-lg border border-[var(--mundia-line)] bg-[var(--mundia-surface)] sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-labelledby="admin-queue-title" className="overflow-hidden rounded-lg border border-[var(--mundia-line)] bg-[var(--mundia-surface)]">
+        <div className="border-b border-[var(--mundia-line)] px-4 py-3 sm:px-5">
+          <h3 id="admin-queue-title" className="font-serif text-xl text-[var(--mundia-ink)]">
+            Needs attention
+          </h3>
+        </div>
+        <div className="grid sm:grid-cols-2 sm:divide-x sm:divide-[var(--mundia-line)]">
+          <Link
+            href="/admin/book-requests?status=PENDING"
+            className="flex min-h-16 items-center gap-3 border-b border-[var(--mundia-line)] px-4 py-3 transition-colors hover:bg-[var(--mundia-panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--mundia-navy)] sm:border-b-0 sm:px-5"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-[var(--mundia-ink)]">Borrow requests</p>
+              <p className="text-xs text-[var(--mundia-muted)]">Waiting for a decision</p>
+            </div>
+            <span className="min-w-8 text-right text-lg font-bold text-[var(--mundia-navy)]">
+              {pendingBorrows}
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-[var(--mundia-muted)]" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/admin/account-requests"
+            className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--mundia-panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--mundia-navy)] sm:px-5"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-[var(--mundia-ink)]">Account requests</p>
+              <p className="text-xs text-[var(--mundia-muted)]">Waiting for approval</p>
+            </div>
+            <span className="min-w-8 text-right text-lg font-bold text-[var(--mundia-navy)]">
+              {pendingUsers}
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-[var(--mundia-muted)]" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
+      <section aria-label="Library totals" className="grid grid-cols-2 overflow-hidden rounded-lg border border-[var(--mundia-line)] bg-[var(--mundia-surface)] xl:grid-cols-4">
         <MetricCard
           title="Users"
           value={compact(totalUsers)}
@@ -395,10 +426,10 @@ const AdminDashboardContent: React.FC<AdminDashboardContentProps> = ({
           tone="amber"
         />
         <MetricCard
-          title="Admins"
-          value={compact(adminUsers)}
-          subtitle={`${booksWithISBN} books with ISBN metadata`}
-          icon={ShieldCheck}
+          title="Active loans"
+          value={compact(activeBorrows)}
+          subtitle={`${pendingBorrows} pending, ${returnedBooks} returned`}
+          icon={ArrowDownToLine}
           tone="slate"
         />
       </section>
@@ -765,46 +796,6 @@ const AdminDashboardContent: React.FC<AdminDashboardContentProps> = ({
         </Panel>
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-[var(--mundia-line)] bg-[var(--mundia-surface)]">
-        <div className="grid grid-cols-1 divide-y divide-[var(--mundia-line)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="p-5">
-            <div className="flex items-center gap-2 text-[var(--mundia-ink)]/60">
-              <ArrowDownToLine className="size-4" />
-              <p className="text-sm font-medium">Borrow pressure</p>
-            </div>
-            <p className="mt-2 text-2xl font-bold text-[var(--mundia-ink)]">
-              {activeBorrows + pendingBorrows}
-            </p>
-            <p className="mt-1 text-xs font-medium text-[var(--mundia-ink)]/55">
-              Pending and active borrow flows requiring attention
-            </p>
-          </div>
-          <div className="p-5">
-            <div className="flex items-center gap-2 text-[var(--mundia-ink)]/60">
-              <ArrowUpFromLine className="size-4" />
-              <p className="text-sm font-medium">Return velocity</p>
-            </div>
-            <p className="mt-2 text-2xl font-bold text-[var(--mundia-ink)]">
-              {compact(returnedBooks)}
-            </p>
-            <p className="mt-1 text-xs font-medium text-[var(--mundia-ink)]/55">
-              Total number of successfully returned books
-            </p>
-          </div>
-          <div className="p-5">
-            <div className="flex items-center gap-2 text-[var(--mundia-ink)]/60">
-              <ChartColumnIncreasing className="size-4" />
-              <p className="text-sm font-medium">Catalog utilization</p>
-            </div>
-            <p className="mt-2 text-2xl font-bold text-[var(--mundia-ink)]">
-              {utilizationRate}%
-            </p>
-            <p className="mt-1 text-xs font-medium text-[var(--mundia-ink)]/55">
-              Percentage of total book copies currently in circulation
-            </p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };
