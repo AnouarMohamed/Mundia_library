@@ -143,7 +143,15 @@ Desktop staff navigation is visible in the [dashboard screenshot](screenshots/de
 
 | Phone | Desktop |
 | --- | --- |
-| <a href="screenshots/mobile/guest-resource-detail.jpg"><img src="screenshots/mobile/guest-resource-detail.jpg" width="220" alt="Guest resource detail on a phone"></a> | <a href="screenshots/desktop/guest-resource-detail.jpg"><img src="screenshots/desktop/guest-resource-detail.jpg" width="480" alt="Guest resource detail on desktop"></a> |
+| <a href="screenshots/mobile/guest-resource-detail.jpg"><img src="screenshots/mobile/guest-resource-detail.jpg" width="220" alt="Guest NASA report detail with its official scanned cover on a phone"></a> | <a href="screenshots/desktop/guest-resource-detail.jpg"><img src="screenshots/desktop/guest-resource-detail.jpg" width="480" alt="Guest NASA report detail with its official scanned cover on desktop"></a> |
+
+</details>
+
+<details><summary>Unavailable publisher cover <code>/guest/resources/[id]</code></summary>
+
+| Phone | Desktop |
+| --- | --- |
+| <a href="screenshots/mobile/resource-cover-unavailable.jpg"><img src="screenshots/mobile/resource-cover-unavailable.jpg" width="220" alt="A blocked publisher cover shown with a readable fallback on a phone"></a> | <a href="screenshots/desktop/resource-cover-unavailable.jpg"><img src="screenshots/desktop/resource-cover-unavailable.jpg" width="480" alt="A blocked publisher cover shown with a readable fallback on desktop"></a> |
 
 </details>
 
@@ -226,6 +234,30 @@ Desktop staff navigation is visible in the [dashboard screenshot](screenshots/de
 | Phone | Desktop |
 | --- | --- |
 | <a href="screenshots/mobile/member-open-learning.jpg"><img src="screenshots/mobile/member-open-learning.jpg" width="220" alt="Open learning on a phone"></a> | <a href="screenshots/desktop/member-open-learning.jpg"><img src="screenshots/desktop/member-open-learning.jpg" width="480" alt="Open learning on desktop"></a> |
+
+</details>
+
+<details><summary>Course lists while signed in <code>/courses</code></summary>
+
+| Phone | Desktop |
+| --- | --- |
+| <a href="screenshots/mobile/member-course-reading-lists.jpg"><img src="screenshots/mobile/member-course-reading-lists.jpg" width="220" alt="Course lists with member navigation on a phone"></a> | <a href="screenshots/desktop/member-course-reading-lists.jpg"><img src="screenshots/desktop/member-course-reading-lists.jpg" width="480" alt="Course lists with member navigation on desktop"></a> |
+
+</details>
+
+<details><summary>Reading list while signed in <code>/courses/[id]</code></summary>
+
+| Phone | Desktop |
+| --- | --- |
+| <a href="screenshots/mobile/member-course-reading-list-detail.jpg"><img src="screenshots/mobile/member-course-reading-list-detail.jpg" width="220" alt="Reading list with member navigation on a phone"></a> | <a href="screenshots/desktop/member-course-reading-list-detail.jpg"><img src="screenshots/desktop/member-course-reading-list-detail.jpg" width="480" alt="Reading list with member navigation on desktop"></a> |
+
+</details>
+
+<details><summary>Public catalog while signed in <code>/guest</code></summary>
+
+| Phone | Desktop |
+| --- | --- |
+| <a href="screenshots/mobile/member-public-catalog.jpg"><img src="screenshots/mobile/member-public-catalog.jpg" width="220" alt="Public catalog with member navigation on a phone"></a> | <a href="screenshots/desktop/member-public-catalog.jpg"><img src="screenshots/desktop/member-public-catalog.jpg" width="480" alt="Public catalog with member navigation on desktop"></a> |
 
 </details>
 

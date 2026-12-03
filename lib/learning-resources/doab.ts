@@ -8,7 +8,7 @@ const SOURCE_NAME = "Directory of Open Access Books";
 const OAI_ENDPOINT = "https://directory.doabooks.org/oai/request";
 const MAX_RESPONSE_BYTES = 5_000_000;
 const MAX_COVER_BYTES = 2_000_000;
-const ADAPTER_VERSION = "doab-v7";
+const ADAPTER_VERSION = "doab-v8";
 
 type XmlNode = Record<string, unknown>;
 
@@ -94,8 +94,8 @@ export function parseDoabPage(content: string): DoabPage {
       ? normalizeText(tokenNode) || null
       : normalizeText(String(asNode(tokenNode)?.["#text"] ?? "")) || null;
   // OAI-PMH requires datestamp changes when a record changes. Hash the ordered
-  // identifier/datestamp page plus its continuation token, excluding volatile
-  // XML serialization and envelope fields.
+  // identifier/datestamp page and whether another page exists. The opaque
+  // continuation token is time-bound and can change between equivalent fetches.
   const recordVersions = records.map((record) => {
     const header = asNode(record.header);
     return {
@@ -108,7 +108,7 @@ export function parseDoabPage(content: string): DoabPage {
     JSON.stringify({
       adapterVersion: ADAPTER_VERSION,
       recordVersions,
-      nextToken,
+      hasNextPage: Boolean(nextToken),
     }),
   );
   const candidates = records

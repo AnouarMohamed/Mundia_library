@@ -81,6 +81,10 @@ test("visitors can reach the catalogue and menu on a narrow phone", async ({ pag
   await expect(page.getByRole("searchbox", { name: /search by title/i })).toBeVisible();
   await expect(page.getByText("Browsing as a guest.")).toBeVisible();
   await expect(page.getByText("Filter results")).toBeVisible();
+  const footer = page.getByRole("contentinfo");
+  const thanks = await footer.getByRole("link", { name: "Special thanks" }).boundingBox();
+  const contact = await footer.getByRole("link", { name: "Contact maintainers" }).boundingBox();
+  expect(Math.round(thanks?.y ?? -1)).toBe(Math.round(contact?.y ?? -2));
 
   const menuButton = page.getByRole("button", { name: "Open site menu" });
   await menuButton.click();
@@ -183,6 +187,23 @@ test("core student flows preserve mobile navigation and touch ergonomics", async
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Library menu" })).not.toBeVisible();
   await expect(accountMenuTrigger).toBeFocused();
+
+  await accountMenuTrigger.click();
+  await accountDialog.getByRole("link", { name: "Course reading lists" }).click();
+  await expect(page).toHaveURL(/\/courses$/);
+  await expect(page.getByText("Your member account stays signed in", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open account menu" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Member sign in" })).toHaveCount(0);
+  const sessionResponse = await page.request.get("/api/auth/session");
+  expect((await sessionResponse.json()).user?.id).toBeTruthy();
+
+  for (const path of ["/features", "/about", "/guest", "/guest/books/fe03e013-53b8-4574-9ca8-caec69a9b16c", "/guest/resources/f3dfe9ab-f79e-4c18-959b-81a4e47f4960"]) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: "Open account menu" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Member sign in" })).toHaveCount(0);
+  }
+  await page.goto("/guest");
+  await expect(page.getByRole("complementary", { name: "Public catalog access" })).toContainText("Your member account is still active.");
 });
 
 test("admin workspace uses a viewport-safe responsive navigation", async ({

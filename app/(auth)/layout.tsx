@@ -1,10 +1,10 @@
 /**
  * Authentication Layout
- * 
+ *
  * Layout for authentication-related pages (sign-in, sign-up).
  * It provides a split-screen design with a form on one side and a brand illustration on the other.
  * This layout also prevents authenticated users from accessing auth pages by redirecting them.
- * 
+ *
  * @module app/(auth)/layout
  */
 
@@ -15,10 +15,10 @@ import SiteFooter from "@/components/SiteFooter";
 
 /**
  * Authentication layout component.
- * 
+ *
  * Performs a server-side check for an existing session.
  * If a session exists, the user is redirected to the home page.
- * 
+ *
  * @param {Object} props - Component properties
  * @param {ReactNode} props.children - Auth form content (sign-in or sign-up)
  */
@@ -64,8 +64,12 @@ const Layout = async ({ children }: { children: ReactNode }) => {
         <div className="absolute inset-0 bg-slate-950/45" />
         {/* Brand slogan */}
         <div className="absolute bottom-8 left-8 right-8 z-10">
-          <p className="text-lg font-serif text-white sm:text-2xl">Mundiatheque</p>
-          <p className="mt-1 text-sm text-white/80">Ouvrez un livre, ouvrez votre esprit.</p>
+          <p className="text-lg font-serif text-white sm:text-2xl">
+            Mundiatheque
+          </p>
+          <p className="mt-1 text-sm text-white/80">
+            Ouvrez un livre, ouvrez votre esprit.
+          </p>
         </div>
       </section>
     </main>

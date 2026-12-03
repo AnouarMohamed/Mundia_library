@@ -5,7 +5,7 @@ import { getGuestBook } from "@/lib/guest/catalog";
 import { guestCover } from "@/lib/guest/params";
 import CitationActions from "@/components/CitationActions";
 import SaveTitleForm from "@/components/SaveTitleForm";
-import { requireApprovedUser } from "@/lib/security/auth-guards";
+import { getApprovedPublicViewer } from "@/lib/security/public-viewer";
 
 export default async function GuestBookPage({
   params,
@@ -14,7 +14,7 @@ export default async function GuestBookPage({
 }) {
   const book = await getGuestBook((await params).id);
   if (!book) notFound();
-  const guard = await requireApprovedUser();
+  const viewer = await getApprovedPublicViewer();
   const details = [
     ["Published", book.publicationYear],
     ["Publisher", book.publisher],
@@ -49,13 +49,13 @@ export default async function GuestBookPage({
           <p className="mt-5 font-semibold text-[var(--mundia-navy)]">
             {book.available ? "Available to members" : "Currently unavailable"}
           </p>
-          {guard.ok ? (
+          {viewer ? (
             <Link href={`/books/${book.id}`} className="catalog-action mt-4 inline-flex min-h-12 items-center px-5">
               Continue to borrowing options
             </Link>
           ) : (
             <Link
-              href={`/sign-in?callbackUrl=${encodeURIComponent(`/guest/books/${book.id}`)}`}
+              href={`/sign-in?callbackUrl=${encodeURIComponent(`/books/${book.id}`)}`}
               className="catalog-action mt-4 inline-flex min-h-12 items-center px-5"
             >
               Sign in to request a borrow
@@ -86,8 +86,8 @@ export default async function GuestBookPage({
         ))}
       </dl>
       <CitationActions record={{ title: book.title, author: book.author, year: book.publicationYear, publisher: book.publisher, isbn: book.isbn ?? undefined }} />
-      {guard.ok ? <SaveTitleForm id={book.id} kind="book" /> : (
-        <Link href={`/sign-in?callbackUrl=${encodeURIComponent(`/guest/books/${book.id}`)}`} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--mundia-navy)] hover:underline">Sign in to save this title</Link>
+      {viewer ? <SaveTitleForm id={book.id} kind="book" /> : (
+        <Link href={`/sign-in?callbackUrl=${encodeURIComponent(`/books/${book.id}`)}`} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--mundia-navy)] hover:underline">Sign in to save this title</Link>
       )}
     </article>
   );

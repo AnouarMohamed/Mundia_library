@@ -61,6 +61,17 @@ describe("DOAB importer", () => {
     ).toThrow("DOAB_UNSAFE_XML");
   });
 
+  it("keeps the review revision stable when only the OAI cursor changes", () => {
+    const original = xml(
+      "CC-BY",
+      "https://creativecommons.org/licenses/by/4.0/",
+    );
+    const changedCursor = original.replace("next-page", "another-valid-cursor");
+    expect(parseDoabPage(changedCursor).revision).toBe(
+      parseDoabPage(original).revision,
+    );
+  });
+
   it("builds a bounded official OAI request", async () => {
     const fetcher = vi.fn(
       async () =>

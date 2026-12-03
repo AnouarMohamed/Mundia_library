@@ -18,7 +18,7 @@ const catalogSql = () => catalogCall()[0].text as string;
 const catalogParams = () => catalogCall()[1] as unknown[];
 const expectPublicOnly = () => {
   expect(catalogSql()).not.toMatch(
-    /updated_by|created_at|borrow_records|book_reviews|users|download_url|read_url|source_url|object_key|rights_evidence|reviewed_by|total_copies/,
+    /updated_by|created_at|borrow_records|book_reviews|users|download_url|read_url|object_key|rights_evidence|reviewed_by|total_copies/,
   );
 };
 
@@ -56,6 +56,8 @@ describe("public catalogue data boundary", () => {
     await listGuestCatalog({ ...input, kind: "resources" });
     expectPublicOnly();
     expect(catalogSql()).toContain('"verification_status" =');
+    expect(catalogSql()).toContain('"source_url"');
+    expect(catalogSql()).toContain('"cover_url"');
     expect(catalogParams()).toContain("VERIFIED");
   });
 

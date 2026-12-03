@@ -32,7 +32,9 @@ async function main() {
     token = nextToken;
   }
 
-  const revision = sha256(JSON.stringify({ pages, nextToken }));
+  const revision = sha256(
+    JSON.stringify({ pages, hasMore: Boolean(nextToken) }),
+  );
   const candidates = [...byKey.values()].map((candidate) => {
     const revised = { ...candidate, sourceRevision: revision, contentHash: "" };
     return { ...revised, contentHash: sha256(JSON.stringify(revised)) };

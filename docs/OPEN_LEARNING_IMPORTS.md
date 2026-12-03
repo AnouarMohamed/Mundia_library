@@ -5,6 +5,21 @@ catalog is a useful discovery list, but its CC BY licence covers the list,
 not every book it links to. A free-to-read link is not evidence that a book
 may be republished or offered as a verified open resource.
 
+Where a source publishes a real book cover, the catalogue displays that
+cover from the verified official host. Documentation projects usually have no
+per-page book cover; the interface shows their official source artwork
+instead. The source artwork currently comes from the [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/assets/OWASP_Logo.svg),
+[Kubernetes](https://kubernetes.io/icons/apple-touch-icon-256x256.png), and
+[Rocky Linux documentation](https://docs.rockylinux.org/assets/logo.png).
+The app stores resized WebP versions locally so visitors do not make a third
+party image request just to browse the catalogue. It does not describe a
+project logo as a title-specific cover.
+Official cover links can fail when a publisher blocks direct image requests.
+The catalogue then labels the cover unavailable while keeping the verified
+resource and its source link accessible. NASA Technical Reports use their
+[Internet Archive item previews](https://archive.org/services/img/nasa_techdoc_19670028324)
+as actual source scans.
+
 The local review queue inspected on 3 December 2026 contained 98 Ebook
 Foundation records: 91 lacked an explicit per-book allowlisted licence and
 seven stated a licence outside the allowlist. These are local development

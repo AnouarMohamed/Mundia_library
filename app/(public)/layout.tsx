@@ -2,10 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import SiteFooter from "@/components/SiteFooter";
+import Header from "@/components/Header";
 import PublicMobileNavigation from "@/components/PublicMobileNavigation";
 import config from "@/lib/config";
+import { getApprovedPublicViewer } from "@/lib/security/public-viewer";
 
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export default async function PublicLayout({ children }: { children: ReactNode }) {
+  const viewer = await getApprovedPublicViewer();
   return (
     <div className="mx-auto flex min-h-screen max-w-[1280px] flex-col px-4 sm:px-8 lg:px-12">
       <a
@@ -14,7 +17,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="flex items-center justify-between gap-3 border-b border-[var(--mundia-line)] py-3 sm:py-4">
+      {viewer ? <Header session={viewer.session} /> : <header className="flex items-center justify-between gap-3 border-b border-[var(--mundia-line)] py-3 sm:py-4">
         <Link
           href={config.env.guestAccessEnabled ? "/guest" : "/sign-in"}
           aria-label="Mundiapolis Library"
@@ -76,7 +79,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           </Link>
           <PublicMobileNavigation guestAccessEnabled={config.env.guestAccessEnabled} />
         </div>
-      </header>
+      </header>}
       <main id="public-content" className="flex-1 py-6 sm:py-12">
         {children}
       </main>
