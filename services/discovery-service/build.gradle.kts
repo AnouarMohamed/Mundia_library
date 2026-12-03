@@ -27,8 +27,8 @@ dependencies {
     implementation(platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.spring.boot.get()}"))
 
     constraints {
-        implementation("com.fasterxml.jackson.core:jackson-core:2.22.3")
-        implementation("com.fasterxml.jackson.core:jackson-databind:2.22.3")
+        implementation("com.fasterxml.jackson.core:jackson-core:2.23.0")
+        implementation("com.fasterxml.jackson.core:jackson-databind:2.23.0")
         implementation("org.xerial.snappy:snappy-java:1.1.10.9")
     }
 
@@ -46,7 +46,7 @@ dependencies {
     implementation("software.amazon.awssdk:auth:${libs.versions.awsSdkJava.get()}")
     implementation("software.amazon.awssdk:aws-crt-client:${libs.versions.awsSdkJava.get()}")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
-    runtimeOnly("org.postgresql:postgresql:42.7.14")
+    runtimeOnly("org.postgresql:postgresql:42.7.15")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server-test")
