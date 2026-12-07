@@ -1,6 +1,6 @@
 [versions]
 spring-boot = "4.2.0"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 jooq = "3.21.10"
 protobuf-java = "4.35.1"
 protobuf-gradle-plugin = "0.10.1"
